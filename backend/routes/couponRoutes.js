@@ -2,79 +2,14 @@ const express = require('express');
 const router = express.Router();
 const Coupon = require('../models/Coupon');
 
-// Default starter coupons
-const DEFAULT_COUPONS = [
-  {
-    code: 'SAVE10',
-    discountPercent: 10,
-    minOrderAmount: 1000,
-    description: '10% OFF on organic orders above ₹1,000',
-    isActive: true
-  },
-  {
-    code: 'SAVE15',
-    discountPercent: 15,
-    minOrderAmount: 3000,
-    description: '15% OFF on organic orders above ₹3,000',
-    isActive: true
-  },
-  {
-    code: 'SAVE20',
-    discountPercent: 20,
-    minOrderAmount: 5000,
-    description: '20% Mega Saver Discount on orders above ₹5,000',
-    isActive: true
-  },
-  {
-    code: 'SAVE50',
-    discountPercent: 50,
-    minOrderAmount: 10000,
-    description: '50% VIP Wholesale Discount on bulk orders above ₹10,000',
-    isActive: true
-  },
-  {
-    code: 'FESTIVE10',
-    discountPercent: 10,
-    minOrderAmount: 1000,
-    description: '10% Festive special on orders above ₹1,000',
-    isActive: true
-  },
-  {
-    code: 'WELCOME10',
-    discountPercent: 10,
-    minOrderAmount: 500,
-    description: '10% Welcome gift for new customers',
-    isActive: true
-  }
-];
-
-// Helper to auto-seed default coupons into database if empty
-async function ensureDefaultCoupons() {
-  try {
-    const count = await Coupon.countDocuments();
-    if (count === 0) {
-      for (const c of DEFAULT_COUPONS) {
-        await Coupon.create(c);
-      }
-      console.log('✅ Default coupons seeded into MongoDB.');
-    }
-  } catch (err) {
-    // If DB fails, in-memory fallback will handle it
-  }
-}
-
 // @route   GET /api/coupons
-// @desc    Get all active coupons for storefront
+// @desc    Get all active coupons for storefront (from MongoDB only)
 router.get('/', async (req, res) => {
   try {
-    await ensureDefaultCoupons();
     const coupons = await Coupon.find({ isActive: true }).sort({ minOrderAmount: 1 });
-    if (!coupons || coupons.length === 0) {
-      return res.json(DEFAULT_COUPONS.filter(c => c.isActive));
-    }
-    res.json(coupons);
+    res.json(coupons || []);
   } catch (error) {
-    res.json(DEFAULT_COUPONS.filter(c => c.isActive));
+    res.status(500).json({ success: false, message: 'Error fetching coupons', error: error.message });
   }
 });
 
@@ -82,14 +17,10 @@ router.get('/', async (req, res) => {
 // @desc    Get all coupons (active & inactive) for Admin Management
 router.get('/all', async (req, res) => {
   try {
-    await ensureDefaultCoupons();
     const coupons = await Coupon.find({}).sort({ minOrderAmount: 1 });
-    if (!coupons || coupons.length === 0) {
-      return res.json(DEFAULT_COUPONS);
-    }
-    res.json(coupons);
+    res.json(coupons || []);
   } catch (error) {
-    res.json(DEFAULT_COUPONS);
+    res.status(500).json({ success: false, message: 'Error fetching coupons', error: error.message });
   }
 });
 
@@ -98,7 +29,7 @@ router.get('/all', async (req, res) => {
 // =========================================================================
 
 // @route   POST or GET /api/coupons/validate
-// @desc    Validate a coupon code against cart subtotal
+// @desc    Validate a coupon code against active MongoDB coupons & cart subtotal
 router.all('/validate', async (req, res) => {
   try {
     const code = req.body.code || req.query.code;
@@ -110,31 +41,13 @@ router.all('/validate', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Please enter a coupon code.' });
     }
 
-    // Try MongoDB query first
-    let coupon = await Coupon.findOne({ code: cleanCode, isActive: true });
-
-    // Fallback to default in-memory list if not found in DB
-    if (!coupon) {
-      coupon = DEFAULT_COUPONS.find(c => c.code === cleanCode && c.isActive);
-    }
-
-    // Additional generic code alias mapping
-    if (!coupon) {
-      if (['FESTIVE10', 'WELCOME10', 'BILL1000', '10OFF', 'DISCOUNT10', 'SAVE10'].includes(cleanCode)) {
-        coupon = { code: cleanCode, discountPercent: 10, minOrderAmount: 1000, description: '10% OFF on orders above ₹1,000' };
-      } else if (['BILL3000', '15OFF', 'DISCOUNT15', 'SAVE15'].includes(cleanCode)) {
-        coupon = { code: cleanCode, discountPercent: 15, minOrderAmount: 3000, description: '15% OFF on orders above ₹3,000' };
-      } else if (['SUPER20', 'BILL5000', '20OFF', 'DISCOUNT20', 'SAVE20'].includes(cleanCode)) {
-        coupon = { code: cleanCode, discountPercent: 20, minOrderAmount: 5000, description: '20% OFF on orders above ₹5,000' };
-      } else if (['BILL10000', '50OFF', 'DISCOUNT50', 'SAVE50'].includes(cleanCode)) {
-        coupon = { code: cleanCode, discountPercent: 50, minOrderAmount: 10000, description: '50% OFF on orders above ₹10,000' };
-      }
-    }
+    // Validate strictly against active coupons in MongoDB (managed in Admin)
+    const coupon = await Coupon.findOne({ code: cleanCode, isActive: true });
 
     if (!coupon) {
       return res.status(400).json({
         success: false,
-        message: `Invalid coupon code "${cleanCode}". Try SAVE10, SAVE15, SAVE20, or SAVE50!`
+        message: `Invalid or expired coupon code "${cleanCode}".`
       });
     }
 

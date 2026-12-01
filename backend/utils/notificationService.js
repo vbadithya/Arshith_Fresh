@@ -142,14 +142,11 @@ Support: support@arshithfresh.com | +91 8618471424
     const mailOptions = {
       from: `"Arshith Fresh" <${emailUser}>`,
       to: recipientEmail,
-      replyTo: emailUser,
+      replyTo: process.env.ADMIN_EMAIL || emailUser,
       subject: mailSubject,
       text: textFallback,
       headers: {
-        'X-Entity-Ref-ID': orderCode,
-        'Auto-Submitted': 'auto-generated',
-        'X-Auto-Response-Suppress': 'OOF, AutoReply',
-        'List-Unsubscribe': `<mailto:${emailUser}?subject=unsubscribe>`
+        'X-Entity-Ref-ID': orderCode
       },
       html: `
         <!DOCTYPE html>
@@ -342,6 +339,14 @@ async function sendOrderCancelledNotification({ order, user, reason }) {
       recipientEmail = user.email;
     }
 
+    const cancellationReason = reason || order.cancellationReason || 'Cancelled by store administration';
+    await sendAdminOrderLifecycleNotification({
+      order,
+      statusLabel: 'Cancelled',
+      emoji: '❌',
+      extraNote: `Cancellation Reason: ${cancellationReason}`
+    });
+
     if (!recipientEmail) {
       console.warn('⚠️ [Email Service] No recipient email address found for order cancellation notification.');
       return;
@@ -351,7 +356,6 @@ async function sendOrderCancelledNotification({ order, user, reason }) {
     const orderCode = 'AF-' + String(orderId).substring(0, 8).toUpperCase();
     const totalPrice = Number(order.totalPrice || 0).toFixed(2);
     const orderLink = `${baseUrl}/pages/profile.html#orders`;
-    const cancellationReason = reason || order.cancellationReason || 'Cancelled by store administration';
 
     const textFallback = `
 Order Cancelled - Arshith Fresh
@@ -373,14 +377,11 @@ Support: support@arshithfresh.com | +91 8618471424
     const mailOptions = {
       from: `"Arshith Fresh" <${emailUser}>`,
       to: recipientEmail,
-      replyTo: emailUser,
+      replyTo: process.env.ADMIN_EMAIL || emailUser,
       subject: `Order Cancelled #${orderCode} - Arshith Fresh`,
       text: textFallback,
       headers: {
-        'X-Entity-Ref-ID': orderCode,
-        'Auto-Submitted': 'auto-generated',
-        'X-Auto-Response-Suppress': 'OOF, AutoReply',
-        'List-Unsubscribe': `<mailto:${emailUser}?subject=unsubscribe>`
+        'X-Entity-Ref-ID': orderCode
       },
       html: `
         <!DOCTYPE html>
@@ -599,6 +600,150 @@ async function sendAdminOrderPlacedNotification({ order }) {
 }
 
 /**
+ * Send Order Lifecycle Update Email (Confirmed, Dispatched, Delivered, Cancelled) to Admin
+ * Ensures admin receives a full record of every order received, dispatched, delivered, or cancelled.
+ */
+async function sendAdminOrderLifecycleNotification({ order, statusLabel, emoji = '📦', extraNote = '' }) {
+  try {
+    const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
+    const emailUser = process.env.EMAIL_USER;
+    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const transporter = getTransporter();
+
+    if (!transporter || !emailUser || !adminEmail || !order) {
+      return;
+    }
+
+    const orderId = order._id || order.transactionId || 'N/A';
+    const orderCode = 'AF-' + String(orderId).substring(0, 8).toUpperCase();
+    const dateStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const customerName = order.customerName || 'Valued Customer';
+    const customerEmail = order.customerEmail || 'N/A';
+    const customerPhone = order.customerPhone || 'N/A';
+    const totalPrice = Number(order.totalPrice || 0).toFixed(2);
+    const addr = order.shippingAddress || {};
+    const fullAddress = [addr.address, addr.apartment, addr.city, addr.state, addr.postalCode, addr.country || 'India']
+      .filter(Boolean)
+      .join(', ');
+    const ordersLink = `${baseUrl}/admin/orders.html`;
+
+    const itemsTableRows = (order.orderItems || []).map(item => `
+      <tr>
+        <td style="padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; color: #2d3748;">
+          <strong>${item.name || item.title}</strong> <span style="color:#718096;">(${item.unit || 'Standard'})</span>
+        </td>
+        <td style="padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; text-align: center;">${item.qty || item.quantity || 1}</td>
+        <td style="padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; text-align: right;">₹${Number(item.price || 0).toFixed(2)}</td>
+        <td style="padding: 10px; border-bottom: 1px solid #edf2f7; font-size: 13px; font-weight: bold; color: #0f7139; text-align: right;">₹${((item.price || 0) * (item.qty || item.quantity || 1)).toFixed(2)}</td>
+      </tr>
+    `).join('');
+
+    const mailOptions = {
+      from: `"Arshith Fresh Admin Log" <${emailUser}>`,
+      to: adminEmail,
+      subject: `${emoji} [Admin] Order #${orderCode} — ${statusLabel} (₹${totalPrice})`,
+      text: `ADMIN ORDER UPDATE #${orderCode}\nStatus: ${statusLabel}\nUpdated: ${dateStr}\nCustomer: ${customerName} (${customerPhone}, ${customerEmail})\nAddress: ${fullAddress}\nTotal: ₹${totalPrice}\n${extraNote ? extraNote + '\n' : ''}\nAdmin Orders: ${ordersLink}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <body style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7fafc; margin: 0; padding: 20px; color: #2d3748;">
+          <div style="max-width: 650px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div style="background-color: #0f7139; padding: 20px; text-align: center;">
+              <h2 style="color: #ffffff; margin: 0; font-size: 20px;">${emoji} Order #${orderCode} — ${statusLabel}</h2>
+              <p style="color: #e6f4ea; margin: 4px 0 0 0; font-size: 12.5px;">Admin Order Activity Log • ${dateStr}</p>
+            </div>
+            <div style="padding: 22px;">
+              ${extraNote ? `<div style="background:#fef3c7; border:1px solid #fde68a; border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13.5px; color:#92400e;"><strong>Note:</strong> ${extraNote}</div>` : ''}
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:14px; margin-bottom:18px; font-size:13.5px; line-height:1.6;">
+                <strong>Customer:</strong> ${customerName}<br>
+                <strong>Phone:</strong> ${customerPhone}<br>
+                <strong>Email:</strong> ${customerEmail}<br>
+                <strong>Delivery Address:</strong> ${fullAddress}<br>
+                <strong>Order Total:</strong> <span style="color:#0f7139; font-weight:700;">₹${totalPrice}</span>
+              </div>
+              <table style="width:100%; border-collapse:collapse; margin-bottom:18px;">
+                <thead>
+                  <tr style="background:#edf2f7; text-align:left;">
+                    <th style="padding:8px 10px; font-size:11.5px; color:#4a5568;">Item</th>
+                    <th style="padding:8px 10px; font-size:11.5px; color:#4a5568; text-align:center;">Qty</th>
+                    <th style="padding:8px 10px; font-size:11.5px; color:#4a5568; text-align:right;">Price</th>
+                    <th style="padding:8px 10px; font-size:11.5px; color:#4a5568; text-align:right;">Total</th>
+                  </tr>
+                </thead>
+                <tbody>${itemsTableRows}</tbody>
+              </table>
+              <div style="text-align:center;">
+                <a href="${ordersLink}" style="background:#0f7139; color:#ffffff; padding:11px 24px; border-radius:24px; text-decoration:none; font-weight:700; font-size:13.5px; display:inline-block;">Open Admin Orders</a>
+              </div>
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    };
+
+    await transporter.sendMail(mailOptions);
+    console.log(`📧 [Admin Email Sent] Order #${orderCode} (${statusLabel}) logged to admin email (${adminEmail})`);
+  } catch (err) {
+    console.error('❌ [Email Error] Error sending admin lifecycle notification:', err.message);
+  }
+}
+
+/**
+ * Generic Admin Alert Email Helper for Store Events (Registrations, Reviews, Security, etc.)
+ */
+async function sendAdminEventAlert({ subject, heading, subheading = 'Arshith Fresh Admin Notification', rows = [], note = '', buttonText = '', buttonPath = '' }) {
+  try {
+    const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
+    const emailUser = process.env.EMAIL_USER;
+    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const transporter = getTransporter();
+
+    if (!transporter || !emailUser || !adminEmail) {
+      return;
+    }
+
+    const dateStr = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const rowsHtml = rows.map(r => `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 600; width: 150px;">${r.label}:</td>
+        <td style="padding: 8px 0; color: #1e293b;">${r.value}</td>
+      </tr>
+    `).join('');
+    const textLines = rows.map(r => `${r.label}: ${r.value}`).join('\n');
+    const actionUrl = buttonPath ? `${baseUrl}${buttonPath}` : '';
+
+    await transporter.sendMail({
+      from: `"Arshith Fresh Alerts" <${emailUser}>`,
+      to: adminEmail,
+      subject,
+      text: `${heading}\nTime: ${dateStr}\n${textLines}${note ? `\n\nNote: ${note}` : ''}${actionUrl ? `\n\nView: ${actionUrl}` : ''}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <body style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f7fafc; margin: 0; padding: 20px; color: #2d3748;">
+          <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <div style="background-color: #0f7139; padding: 20px; text-align: center;">
+              <h2 style="color: #ffffff; margin: 0; font-size: 20px;">${heading}</h2>
+              <p style="color: #e6f4ea; margin: 4px 0 0 0; font-size: 12.5px;">${subheading} • ${dateStr}</p>
+            </div>
+            <div style="padding: 22px;">
+              ${note ? `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:12px 14px; margin-bottom:16px; font-size:13.5px; color:#166534;">${note}</div>` : ''}
+              <table style="width:100%; border-collapse:collapse; font-size:13.5px;">${rowsHtml}</table>
+              ${actionUrl && buttonText ? `<div style="text-align:center; margin-top:20px;"><a href="${actionUrl}" style="background:#0f7139; color:#ffffff; padding:11px 24px; border-radius:24px; text-decoration:none; font-weight:700; font-size:13.5px; display:inline-block;">${buttonText}</a></div>` : ''}
+            </div>
+          </div>
+        </body>
+        </html>
+      `
+    });
+    console.log(`📧 [Admin Event Sent] "${subject}" -> ${adminEmail}`);
+  } catch (err) {
+    console.error('❌ [Email Error] Error sending admin event alert:', err.message);
+  }
+}
+
+/**
  * Send Low Stock (<= 10) or Out of Stock (= 0) Email Notification to Admin
  * @param {Object} params - { product, newStock, oldStock }
  */
@@ -806,7 +951,7 @@ async function sendWelcomeRegistrationNotification({ user }) {
               <div style="background-color: #f0fdf4; border-left: 4px solid #16a34a; padding: 14px 18px; border-radius: 4px; margin-bottom: 24px;">
                 <strong style="color: #166534; font-size: 14px;">🛍️ Exclusive Welcome Perk:</strong>
                 <p style="margin: 4px 0 0 0; font-size: 13.5px; color: #15803d;">
-                  Use coupon code <strong style="background: #dcfce7; padding: 2px 6px; border-radius: 4px;">ARSHITH10</strong> during checkout to get 10% OFF on your first order above ₹1,000!
+                  Use coupon code <strong style="background: #dcfce7; padding: 2px 6px; border-radius: 4px;">SUPER079</strong> during checkout to get 10% OFF on orders above ₹2,000!
                 </p>
               </div>
 
@@ -827,6 +972,19 @@ async function sendWelcomeRegistrationNotification({ user }) {
 
     await transporter.sendMail(mailOptions);
     console.log(`📧 [Email Sent] Welcome registration email delivered to ${recipientEmail} with clickable website button!`);
+
+    await sendAdminEventAlert({
+      subject: `👤 [Admin] New Customer Registered: ${customerName}`,
+      heading: '👤 New Customer Registration',
+      rows: [
+        { label: 'Name', value: customerName },
+        { label: 'Email', value: recipientEmail },
+        { label: 'Phone', value: user.phone || 'N/A' },
+        { label: 'Registered On', value: regDate }
+      ],
+      buttonText: 'View Customers in Admin',
+      buttonPath: '/admin/customers.html'
+    });
   } catch (emailErr) {
     console.error('❌ [Email Error] Error sending welcome registration email:', emailErr.message);
   }
@@ -859,6 +1017,13 @@ async function sendOrderDeliveredNotification({ order, user }) {
     if (!recipientEmail && user && user.email) {
       recipientEmail = user.email;
     }
+
+    await sendAdminOrderLifecycleNotification({
+      order,
+      statusLabel: 'Delivered',
+      emoji: '✅',
+      extraNote: 'Order marked as Delivered.'
+    });
 
     if (!recipientEmail) {
       console.warn('⚠️ [Email Service] No recipient email address found for order delivery notification.');
@@ -929,14 +1094,11 @@ Support: support@arshithfresh.com | +91 8618471424
     const mailOptions = {
       from: `"Arshith Fresh" <${emailUser}>`,
       to: recipientEmail,
-      replyTo: emailUser,
+      replyTo: process.env.ADMIN_EMAIL || emailUser,
       subject: `🎉 Delivered: Your Order #${orderCode} + Please Leave a Product Review! ⭐`,
       text: textFallback,
       headers: {
-        'X-Entity-Ref-ID': orderCode,
-        'Auto-Submitted': 'auto-generated',
-        'X-Auto-Response-Suppress': 'OOF, AutoReply',
-        'List-Unsubscribe': `<mailto:${emailUser}?subject=unsubscribe>`
+        'X-Entity-Ref-ID': orderCode
       },
       html: `
         <!DOCTYPE html>
@@ -1045,6 +1207,21 @@ async function sendOrderStatusUpdateNotification({ order, newStatus, user }) {
 
     if (!recipientEmail && user && user.email) recipientEmail = user.email;
 
+    const statusEmojiMap = {
+      Confirmed: '📋',
+      Processing: '⚙️',
+      Dispatched: '🚚',
+      Shipped: '🚚',
+      Delivered: '✅',
+      Cancelled: '❌'
+    };
+
+    await sendAdminOrderLifecycleNotification({
+      order,
+      statusLabel: newStatus,
+      emoji: statusEmojiMap[newStatus] || '📦'
+    });
+
     if (!recipientEmail) {
       console.warn('⚠️ [Email Service] No recipient email address found for status update notification.');
       return;
@@ -1132,6 +1309,8 @@ module.exports = {
   sendOrderPlacedNotification,
   sendOrderCancelledNotification,
   sendAdminOrderPlacedNotification,
+  sendAdminOrderLifecycleNotification,
+  sendAdminEventAlert,
   sendStockAlertNotification,
   sendWelcomeRegistrationNotification,
   sendOrderDeliveredNotification,

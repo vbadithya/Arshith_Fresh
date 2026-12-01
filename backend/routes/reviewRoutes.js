@@ -5,6 +5,7 @@ const Review = require('../models/Review');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const { generateOilReviews } = require('../oilReviewsGenerator');
+const { sendAdminEventAlert } = require('../utils/notificationService');
 
 // Helper to recalculate average rating and review count on a product
 async function updateProductRatingStats(productId) {
@@ -275,6 +276,22 @@ router.post('/', async (req, res) => {
 
     // Recalculate product rating stats
     await updateProductRatingStats(targetProductId);
+
+    // Notify admin of new product review
+    sendAdminEventAlert({
+      subject: `⭐ [Admin] New ${numRating}★ Review on ${product ? product.name : 'Product'}`,
+      heading: '⭐ New Customer Review Submitted',
+      rows: [
+        { label: 'Product', value: product ? product.name : String(targetProductId) },
+        { label: 'Rating', value: `${numRating} / 5` },
+        { label: 'Customer', value: `${customerName.trim()} (${customerEmail.toLowerCase().trim()})` },
+        { label: 'Verified Buyer', value: isVerified ? 'Yes' : 'No' },
+        { label: 'Title', value: title.trim() },
+        { label: 'Comment', value: comment.trim() }
+      ],
+      buttonText: 'Open Admin Dashboard',
+      buttonPath: '/admin/dashboard.html'
+    }).catch(() => {});
 
     res.status(201).json({
       success: true,

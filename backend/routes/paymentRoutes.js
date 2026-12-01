@@ -5,6 +5,8 @@ const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const Coupon = require('../models/Coupon');
+const { validateBangaloreDelivery } = require('../utils/bangaloreLocation');
 const { createShiprocketOrder } = require('../utils/shiprocketService');
 const {
   sendOrderPlacedNotification,
@@ -70,6 +72,23 @@ const getRazorpayInstance = () => {
   });
 };
 
+const PAYMENT_MAINTENANCE_MSG = 'Our online payment server is currently under service for the next 15 days, so online payments are temporarily unavailable. Please shop from our offline store in Bengaluru.';
+
+function isPaymentMaintenanceEnabled() {
+  return String(process.env.PAYMENT_MAINTENANCE || '').trim().toLowerCase() === 'true';
+}
+
+// @route   GET /api/payment/status
+// @desc    Check whether online payments are temporarily held for maintenance
+router.get('/status', (req, res) => {
+  const maintenance = isPaymentMaintenanceEnabled();
+  res.json({
+    success: true,
+    maintenance,
+    message: maintenance ? PAYMENT_MAINTENANCE_MSG : 'Online payments active'
+  });
+});
+
 // @route   GET /api/payment/key
 // @desc    Get public Razorpay Key ID for client checkout
 router.get('/key', (req, res) => {
@@ -77,6 +96,7 @@ router.get('/key', (req, res) => {
   res.json({
     key,
     configured: true,
+    maintenance: isPaymentMaintenanceEnabled(),
   });
 });
 
@@ -84,6 +104,13 @@ router.get('/key', (req, res) => {
 // @desc    Create a new Razorpay Order & register pending DB order
 router.post('/create-order', async (req, res) => {
   try {
+    if (isPaymentMaintenanceEnabled()) {
+      return res.status(503).json({
+        success: false,
+        maintenance: true,
+        message: PAYMENT_MAINTENANCE_MSG
+      });
+    }
     const {
       orderItems,
       shippingAddress,
@@ -108,10 +135,37 @@ router.post('/create-order', async (req, res) => {
       return res.status(400).json({ success: false, message: 'No items in order' });
     }
 
+    // Verify coupon against active MongoDB coupons if a coupon code was supplied
+    const cleanCouponCode = String(couponCode || '').trim().toUpperCase();
+    let verifiedDiscount = Number(discountPrice || 0);
+    const computedItemsSum = orderItems.reduce(
+      (acc, item) => acc + (Number(item.price || 0) * Math.max(1, Number(item.qty || item.quantity || 1))),
+      0
+    );
+
+    if (cleanCouponCode) {
+      const dbCoupon = await Coupon.findOne({ code: cleanCouponCode, isActive: true });
+      if (!dbCoupon) {
+        return res.status(400).json({
+          success: false,
+          message: `Coupon "${cleanCouponCode}" is invalid or no longer active.`
+        });
+      }
+      if (computedItemsSum < (dbCoupon.minOrderAmount || 0)) {
+        return res.status(400).json({
+          success: false,
+          message: `Coupon "${cleanCouponCode}" requires a minimum order of ₹${dbCoupon.minOrderAmount}.`
+        });
+      }
+      verifiedDiscount = Math.round((computedItemsSum * dbCoupon.discountPercent) / 100);
+    }
+
     let calculatedTotal = Number(totalPrice);
-    if (!calculatedTotal || calculatedTotal <= 0) {
-      const itemsSum = Number(itemsPrice) || orderItems.reduce((acc, item) => acc + (Number(item.price || 0) * Math.max(1, Number(item.qty || item.quantity || 1))), 0);
-      calculatedTotal = itemsSum + Number(shippingPrice || 0) - Number(discountPrice || 0);
+    if (cleanCouponCode) {
+      const safeItemsPrice = Number(itemsPrice) || computedItemsSum;
+      calculatedTotal = Math.max(0, safeItemsPrice + Number(shippingPrice || 0) - verifiedDiscount);
+    } else if (!calculatedTotal || calculatedTotal <= 0) {
+      calculatedTotal = computedItemsSum + Number(shippingPrice || 0) - verifiedDiscount;
     }
     const amountInPaise = Math.round(Number(calculatedTotal) * 100);
 
@@ -224,13 +278,22 @@ router.post('/create-order', async (req, res) => {
       });
     }
 
+    // Validate Bangalore-only delivery location before creating payment order
+    const locationCheck = validateBangaloreDelivery(shippingAddress || {});
+    if (!locationCheck.valid) {
+      return res.status(400).json({
+        success: false,
+        message: locationCheck.message
+      });
+    }
+
     // Safely extract and validate shipping address
     const safeShippingAddress = {
       address: (shippingAddress && shippingAddress.address) ? String(shippingAddress.address).trim() : 'Address',
       apartment: (shippingAddress && shippingAddress.apartment) ? String(shippingAddress.apartment).trim() : '',
-      city: (shippingAddress && shippingAddress.city) ? String(shippingAddress.city).trim() : 'City',
+      city: (shippingAddress && shippingAddress.city) ? String(shippingAddress.city).trim() : 'Bengaluru',
       state: (shippingAddress && shippingAddress.state) ? String(shippingAddress.state).trim() : 'Karnataka',
-      postalCode: (shippingAddress && shippingAddress.postalCode) ? String(shippingAddress.postalCode).trim() : '000000',
+      postalCode: (shippingAddress && shippingAddress.postalCode) ? String(shippingAddress.postalCode).trim() : '560076',
       country: (shippingAddress && shippingAddress.country) ? String(shippingAddress.country).trim() : 'India',
     };
 
@@ -256,9 +319,9 @@ router.post('/create-order', async (req, res) => {
           shippingAddress: safeShippingAddress,
           billingAddress: safeBillingAddress,
           paymentMethod: 'Razorpay (Online)',
-          itemsPrice: Number(itemsPrice) || Number(calculatedTotal) || 0,
-          discountPrice: Number(discountPrice) || 0,
-          couponCode: couponCode || '',
+          itemsPrice: Number(itemsPrice) || computedItemsSum || Number(calculatedTotal) || 0,
+          discountPrice: cleanCouponCode ? verifiedDiscount : (Number(discountPrice) || 0),
+          couponCode: cleanCouponCode,
           shippingPrice: Number(shippingPrice) || 0,
           totalPrice: Number(calculatedTotal) || 0,
           status: 'Pending',

@@ -491,12 +491,13 @@
         const unit = (item.unit || item.weight) ? ` <span style="color:#64748b; font-size:11px;">(${item.unit || item.weight})</span>` : '';
         const imgUrl = item.image || '';
 
+        const lineTotal = qty * price;
         return `
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:12px; padding:4px; background:#f8fafc; border:1px solid #f1f5f9; border-radius:6px;">
             ${imgUrl ? `<img src="${imgUrl}" style="width:32px; height:32px; object-fit:cover; border-radius:4px; border:1px solid #e2e8f0; flex-shrink:0;">` : `<div style="width:32px; height:32px; background:#e2e8f0; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0;">🌱</div>`}
             <div style="flex:1; line-height:1.25; overflow:hidden;">
               <div style="font-weight:600; color:#1e293b; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;" title="${name}">${name}</div>
-              <div style="color:#475569; font-size:11px;">${unit} Qty: <strong style="color:#0f7139;">${qty}</strong> × ₹${price.toFixed(2)}</div>
+              <div style="color:#475569; font-size:11px;">${unit} Qty: <strong style="color:#0f7139;">${qty}</strong> × ₹${price.toFixed(2)} = <strong style="color:#0f172a;">₹${lineTotal.toFixed(2)}</strong></div>
             </div>
           </div>
         `;
@@ -576,6 +577,21 @@
         tr.dataset.status = st;
         tr.dataset.date = date;
 
+        const itemsSubtotal = Number(order.itemsPrice || 0);
+        const discountAmt = Number(order.discountPrice || 0);
+        const shippingAmt = Number(order.shippingPrice || 0);
+        const totalBreakdownParts = [];
+        if (itemsSubtotal > 0 && (discountAmt > 0 || shippingAmt > 0)) {
+          totalBreakdownParts.push(`Sub: ₹${itemsSubtotal.toFixed(2)}`);
+        }
+        if (discountAmt > 0) {
+          totalBreakdownParts.push(`<span style="color:#059669;">Disc${order.couponCode ? ` (${order.couponCode})` : ''}: -₹${discountAmt.toFixed(2)}</span>`);
+        }
+        if (shippingAmt > 0) {
+          totalBreakdownParts.push(`Ship: +₹${shippingAmt.toFixed(2)}`);
+        }
+        const totalCellHtml = `<strong>${total}</strong>${totalBreakdownParts.length ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px; line-height:1.35;">${totalBreakdownParts.join('<br>')}</div>` : ''}`;
+
         tr.innerHTML = `
           <td><input type="checkbox" class="custom-checkbox row-checkbox" value="${order._id}"></td>
           <td><strong>#AF-${orderIdShort}</strong></td>
@@ -590,7 +606,7 @@
             </div>
           </td>
           <td>${formatOrderItems(order.orderItems)}</td>
-          <td><strong>${total}</strong></td>
+          <td>${totalCellHtml}</td>
           <td>${payBadge}</td>
           <td>
             <span class="status-pill ${st === 'Delivered' ? 'active' : (st === 'Cancelled' ? 'archived' : 'draft')}">

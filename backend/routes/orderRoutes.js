@@ -3,6 +3,7 @@ const router = express.Router();
 const mongoose = require('mongoose');
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const Coupon = require('../models/Coupon');
 const { 
   sendOrderPlacedNotification, 
   sendOrderCancelledNotification,
@@ -12,6 +13,7 @@ const {
   sendOrderStatusUpdateNotification
 } = require('../utils/notificationService');
 const { createShiprocketOrder } = require('../utils/shiprocketService');
+const { validateBangaloreDelivery } = require('../utils/bangaloreLocation');
 
 
 // Helper to escape regex special characters
@@ -151,6 +153,11 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ message: 'Cash on Delivery option has been removed. Please complete payment online via Razorpay.' });
     }
 
+    const locationCheck = validateBangaloreDelivery(shippingAddress || {});
+    if (!locationCheck.valid) {
+      return res.status(400).json({ message: locationCheck.message });
+    }
+
     const validUser = (user && mongoose.Types.ObjectId.isValid(user)) ? user : undefined;
 
     // Consolidate duplicate products into single item entries with combined quantity
@@ -174,6 +181,20 @@ router.post('/', async (req, res) => {
       }
     });
     const sanitizedItems = Array.from(itemMap.values());
+    const computedItemsSum = sanitizedItems.reduce((sum, it) => sum + (Number(it.price || 0) * Number(it.qty || 1)), 0);
+
+    const cleanCoupon = String(couponCode || '').trim().toUpperCase();
+    let verifiedDiscount = discountPrice || discountAmount || 0;
+    if (cleanCoupon) {
+      const dbCoupon = await Coupon.findOne({ code: cleanCoupon, isActive: true });
+      if (!dbCoupon) {
+        return res.status(400).json({ message: `Coupon "${cleanCoupon}" is invalid or no longer active.` });
+      }
+      if (computedItemsSum < (dbCoupon.minOrderAmount || 0)) {
+        return res.status(400).json({ message: `Coupon "${cleanCoupon}" requires a minimum order of ₹${dbCoupon.minOrderAmount}.` });
+      }
+      verifiedDiscount = Math.round((computedItemsSum * dbCoupon.discountPercent) / 100);
+    }
 
     const orderStatus = status || 'Placed';
 
@@ -187,9 +208,9 @@ router.post('/', async (req, res) => {
       billingAddress: billingAddress || shippingAddress,
       transactionId: transactionId || '',
       paymentMethod: paymentMethod || 'Razorpay Secure',
-      itemsPrice: itemsPrice || totalPrice,
-      discountPrice: discountPrice || discountAmount || 0,
-      couponCode: couponCode || '',
+      itemsPrice: itemsPrice || computedItemsSum || totalPrice,
+      discountPrice: cleanCoupon ? verifiedDiscount : (discountPrice || discountAmount || 0),
+      couponCode: cleanCoupon,
       shippingPrice: shippingPrice || 0,
       totalPrice,
       isPaid: isPaid || false,
@@ -291,6 +312,13 @@ router.put('/bulk-status', async (req, res) => {
         order.cancellationReason = req.body.cancellationReason || req.body.reason || 'Cancelled by store administration';
       }
       await order.save();
+
+      // Trigger status update email if status transitioned to an active state (e.g. Confirmed, Dispatched)
+      if (newStatus && newStatus !== oldStatus && newStatus !== 'Cancelled' && newStatus !== 'Delivered') {
+        sendOrderStatusUpdateNotification({ order, newStatus }).catch(err => {
+          console.error('Error dispatching bulk order status update notification:', err.message);
+        });
+      }
 
       // Trigger cancellation email if status transitioned to Cancelled
       if (newStatus === 'Cancelled' && oldStatus !== 'Cancelled') {

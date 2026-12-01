@@ -1,5 +1,11 @@
 const express = require('express');
 const router = express.Router();
+const {
+  isBangalorePincode,
+  isBangaloreCity,
+  isKarnatakaState,
+  validateBangaloreDelivery
+} = require('../utils/bangaloreLocation');
 
 // In-memory cache for geocoding & PIN queries (10 minute TTL)
 const cache = new Map();
@@ -26,119 +32,38 @@ function setCache(key, data) {
 /**
  * Calculate delivery estimate and serviceability based on PIN code, state, and city.
  * Fulfillment origin: Arshith Fresh Hub, Bengaluru, Karnataka (PIN 560076)
- * Everywhere in India is 100% serviceable!
- *
- * Standard delivery timeline:
- * • Processing & Dispatch: 24 to 48 hours (freshly packed in tamper evident containers).
- * • South India (Karnataka, AP, Telangana, TN, Kerala): 2 to 3 business days.
- * • Rest of India: 3 to 5 business days.
- * • Remote PIN codes: 6 to 7 business days.
- * Live courier tracking updates provided throughout.
+ * Orders & delivery are currently serviceable in Bangalore (Bengaluru) only.
  */
 function calculateDeliveryEstimate(pincode = '', state = '', city = '') {
-  const pin = String(pincode || '').trim().replace(/[^0-9]/g, '');
-  const cleanState = String(state || '').toLowerCase();
-  const cleanCity = String(city || '').toLowerCase();
-
   const dispatchNotice = 'Processing & Dispatch: 24 to 48 hours (we pack freshly in tamper evident containers).';
   const trackingNotice = 'You will receive live courier tracking updates throughout.';
 
-  // 1. Remote pin codes: J&K (19xxxx), Ladakh, Northeast states (79xxxx), Andaman & Nicobar (744xxx), Lakshadweep (682xxx), Sikkim (737xxx)
-  const isRemote = (
-    pin.startsWith('19') ||
-    pin.startsWith('79') ||
-    pin.startsWith('78') ||
-    pin.startsWith('737') ||
-    pin.startsWith('744') ||
-    pin.startsWith('682') ||
-    cleanState.includes('jammu') || cleanState.includes('kashmir') || cleanState.includes('ladakh') ||
-    cleanState.includes('andaman') || cleanState.includes('lakshadweep') || cleanState.includes('nagaland') ||
-    cleanState.includes('mizoram') || cleanState.includes('manipur') || cleanState.includes('meghalaya') ||
-    cleanState.includes('arunachal') || cleanState.includes('sikkim') || cleanState.includes('tripura')
-  );
+  const check = validateBangaloreDelivery({ pincode, state, city });
 
-  if (isRemote) {
+  if (!check.valid) {
     return {
-      isServiceable: true,
-      deliveryDays: '6 to 7 business days',
-      estimateText: '🚚 Delivery in 6–7 business days',
-      headerSummary: '🚚 6–7 business days',
-      tier: 'remote',
-      hub: 'National Priority Courier Hub',
-      dispatchNote: dispatchNotice,
-      trackingNote: trackingNotice,
-      message: 'Deliveries to remote pin codes may take up to 6–7 business days. You will receive live courier tracking updates throughout.'
-    };
-  }
-
-  // 2. Bengaluru Local (starts with 560 or city contains Bengaluru/Bangalore)
-  if (pin.startsWith('560') || cleanCity.includes('bengaluru') || cleanCity.includes('bangalore')) {
-    return {
-      isServiceable: true,
-      deliveryDays: '1–2 days',
-      estimateText: '⚡ Delivery in 1–2 days',
-      headerSummary: '⚡ Delivery in 1–2 days',
-      tier: 'local',
+      isServiceable: false,
+      deliveryDays: 'Unavailable',
+      estimateText: '⚠️ Delivery available in Bangalore only',
+      headerSummary: '⚠️ Bangalore only',
+      tier: 'unavailable',
       hub: 'Bengaluru Fulfillment Hub',
       dispatchNote: dispatchNotice,
       trackingNote: trackingNotice,
-      message: 'Direct local express dispatch from Bengaluru Hub.'
+      message: check.message
     };
   }
 
-  // 3. South India (Karnataka, AP, Telangana, TN, Kerala, Goa)
-  // Karnataka (56xxxx - 59xxxx), AP & Telangana (50xxxx - 53xxxx), TN (60xxxx - 64xxxx), Kerala (67xxxx - 69xxxx), Goa (403xxx)
-  const isSouthIndia = (
-    pin.startsWith('56') || pin.startsWith('57') || pin.startsWith('58') || pin.startsWith('59') || // Karnataka
-    pin.startsWith('50') || pin.startsWith('51') || pin.startsWith('52') || pin.startsWith('53') || // AP & Telangana
-    pin.startsWith('60') || pin.startsWith('61') || pin.startsWith('62') || pin.startsWith('63') || pin.startsWith('64') || // TN & Puducherry
-    pin.startsWith('67') || pin.startsWith('68') || pin.startsWith('69') || // Kerala
-    pin.startsWith('403') || // Goa
-    cleanState.includes('karnataka') ||
-    cleanState.includes('andhra') ||
-    cleanState.includes('telangana') ||
-    cleanState.includes('tamil') ||
-    cleanState.includes('kerala') ||
-    cleanState.includes('goa') ||
-    cleanState.includes('puducherry') ||
-    cleanCity.includes('bidar') || cleanCity.includes('mailoor') ||
-    cleanCity.includes('mysuru') || cleanCity.includes('mysore') ||
-    cleanCity.includes('hubballi') || cleanCity.includes('hubli') ||
-    cleanCity.includes('belagavi') || cleanCity.includes('belgaum') ||
-    cleanCity.includes('mangaluru') || cleanCity.includes('mangalore') ||
-    cleanCity.includes('kalaburagi') || cleanCity.includes('gulbarga') ||
-    cleanCity.includes('hyderabad') || cleanCity.includes('secunderabad') ||
-    cleanCity.includes('chennai') || cleanCity.includes('coimbatore') || cleanCity.includes('madurai') ||
-    cleanCity.includes('kochi') || cleanCity.includes('cochin') || cleanCity.includes('thiruvananthapuram') ||
-    cleanCity.includes('visakhapatnam') || cleanCity.includes('vizag') || cleanCity.includes('vijayawada') ||
-    cleanCity.includes('guntur') || cleanCity.includes('tirupati') || cleanCity.includes('warangal')
-  );
-
-  if (isSouthIndia) {
-    return {
-      isServiceable: true,
-      deliveryDays: '2 to 3 business days',
-      estimateText: '🚚 Delivery in 2–3 business days',
-      headerSummary: '🚚 2–3 business days',
-      tier: 'south_india',
-      hub: 'South India Express Hub',
-      dispatchNote: dispatchNotice,
-      trackingNote: trackingNotice,
-      message: 'South India regional courier express delivery available.'
-    };
-  }
-
-  // 4. Rest of India (Every PIN in India is 100% serviceable!)
   return {
     isServiceable: true,
-    deliveryDays: '3 to 5 business days',
-    estimateText: '🚚 Delivery in 3–5 business days',
-    headerSummary: '🚚 3–5 business days',
-    tier: 'rest_of_india',
-    hub: 'National Express Hub',
+    deliveryDays: '1–2 days',
+    estimateText: '⚡ Delivery in 1–2 days',
+    headerSummary: '⚡ Delivery in 1–2 days',
+    tier: 'local',
+    hub: 'Bengaluru Fulfillment Hub',
     dispatchNote: dispatchNotice,
     trackingNote: trackingNotice,
-    message: 'All-India express courier delivery available.'
+    message: 'Direct local express dispatch from Bengaluru Hub.'
   };
 }
 
@@ -300,43 +225,45 @@ router.get('/search', async (req, res) => {
     const cleanQuery = rawQuery.replace(/\b(\d+[\/-]\d+)\b/g, '').replace(/[,]/g, ' ').trim();
     const queryWords = cleanQuery.split(/\s+/).filter(w => w.length >= 3);
 
-    // CASE 1: Query contains a 6-digit Indian PIN code
+    // CASE 1: Query contains a 6-digit Indian PIN code (Bangalore only)
     const pinMatch = rawQuery.match(/\b([1-9][0-9]{5})\b/);
     if (pinMatch) {
       const pin = pinMatch[1];
-      try {
-        const pinRes = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
-        if (pinRes.ok) {
-          const pinData = await pinRes.json();
-          if (Array.isArray(pinData) && pinData[0] && pinData[0].Status === 'Success' && Array.isArray(pinData[0].PostOffice)) {
-            pinData[0].PostOffice.slice(0, 4).forEach(po => {
-              const est = calculateDeliveryEstimate(pin, po.State, po.District);
-              results.push({
-                title: extractedHouseNo ? `${extractedHouseNo}, ${po.Name} (${pin})` : `${po.Name} (${pin})`,
-                subtitle: `${po.District}, ${po.State}`,
-                house: extractedHouseNo,
-                area: po.Name,
-                city: po.District,
-                state: po.State,
-                pincode: pin,
-                deliveryEstimate: est.estimateText,
-                deliveryDays: est.deliveryDays,
-                isServiceable: true,
-                type: 'pincode'
+      if (isBangalorePincode(pin)) {
+        try {
+          const pinRes = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+          if (pinRes.ok) {
+            const pinData = await pinRes.json();
+            if (Array.isArray(pinData) && pinData[0] && pinData[0].Status === 'Success' && Array.isArray(pinData[0].PostOffice)) {
+              pinData[0].PostOffice.slice(0, 4).forEach(po => {
+                const est = calculateDeliveryEstimate(pin, 'Karnataka', 'Bengaluru');
+                if (!est.isServiceable) return;
+                results.push({
+                  title: extractedHouseNo ? `${extractedHouseNo}, ${po.Name} (${pin})` : `${po.Name} (${pin})`,
+                  subtitle: `Bengaluru, Karnataka`,
+                  house: extractedHouseNo,
+                  area: po.Name,
+                  city: 'Bengaluru',
+                  state: 'Karnataka',
+                  pincode: pin,
+                  deliveryEstimate: est.estimateText,
+                  deliveryDays: est.deliveryDays,
+                  isServiceable: true,
+                  type: 'pincode'
+                });
               });
-            });
+            }
           }
+        } catch (e) {
+          // Continue
         }
-      } catch (e) {
-        // Continue
       }
     }
 
-    // CASE 2: Query India Post PostOffice API for Indian locality/town/post office names
-    // This accurately matches Indian post offices like "Mailoor", "Bidar", "Latur", etc.
+    // CASE 2: Query India Post PostOffice API for Bangalore localities
     const searchTokens = [];
     if (queryWords.length > 0) {
-      searchTokens.push(queryWords[queryWords.length - 1]); // e.g. "mailoore" or "bidar"
+      searchTokens.push(queryWords[queryWords.length - 1]);
       if (queryWords.length > 1) {
         searchTokens.push(queryWords[0]);
       }
@@ -346,7 +273,6 @@ router.get('/search', async (req, res) => {
       if (results.length >= 6) break;
       const cleanToken = token.toLowerCase();
       const tokenVariants = [cleanToken];
-      // Also try stripping trailing vowels like 'mailoore' -> 'mailoor'
       if (cleanToken.endsWith('e') || cleanToken.endsWith('a') || cleanToken.endsWith('u')) {
         tokenVariants.push(cleanToken.slice(0, -1));
       }
@@ -358,15 +284,20 @@ router.get('/search', async (req, res) => {
           if (poRes.ok) {
             const poData = await poRes.json();
             if (Array.isArray(poData) && poData[0] && poData[0].Status === 'Success' && Array.isArray(poData[0].PostOffice)) {
-              poData[0].PostOffice.slice(0, 4).forEach(po => {
+              poData[0].PostOffice.forEach(po => {
+                if (results.length >= 6) return;
+                if (!isKarnatakaState(po.State) || (!isBangalorePincode(po.Pincode) && !isBangaloreCity(po.District))) {
+                  return;
+                }
                 const est = calculateDeliveryEstimate(po.Pincode, po.State, po.District);
+                if (!est.isServiceable) return;
                 results.push({
                   title: extractedHouseNo ? `${extractedHouseNo}, ${po.Name} (${po.Pincode})` : `${po.Name} (${po.Pincode})`,
-                  subtitle: `${po.District}, ${po.State}`,
+                  subtitle: `Bengaluru, Karnataka`,
                   house: extractedHouseNo,
                   area: po.Name,
-                  city: po.District,
-                  state: po.State,
+                  city: 'Bengaluru',
+                  state: 'Karnataka',
                   pincode: po.Pincode,
                   deliveryEstimate: est.estimateText,
                   deliveryDays: est.deliveryDays,
@@ -374,7 +305,7 @@ router.get('/search', async (req, res) => {
                   type: 'postoffice'
                 });
               });
-              break; // Found matches for this token
+              break;
             }
           }
         } catch (e) {
@@ -383,18 +314,17 @@ router.get('/search', async (req, res) => {
       }
     }
 
-    // CASE 3: Text search via Photon OpenStreetMap (strict India prioritization)
+    // CASE 3: Text search via Photon OpenStreetMap (strict Bangalore prioritization)
     if (results.length < 6) {
       try {
         const searchTerm = cleanQuery || rawQuery;
-        const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchTerm)}&limit=6`;
+        const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(searchTerm)}&lat=12.9716&lon=77.5946&limit=8`;
         const pRes = await fetch(photonUrl);
         if (pRes.ok) {
           const pData = await pRes.json();
           if (pData && Array.isArray(pData.features)) {
             pData.features.forEach(f => {
               const p = f.properties || {};
-              // Prioritize Indian results
               const country = (p.country || '').toLowerCase();
               if (country && country !== 'india' && p.countrycode && p.countrycode !== 'IN') {
                 return;
@@ -402,23 +332,32 @@ router.get('/search', async (req, res) => {
 
               const name = p.name || p.street || '';
               const locality = p.locality || p.district || p.suburb || '';
-              const city = p.city || p.county || p.district || p.name || '';
+              const city = p.city || p.county || p.district || '';
               const state = p.state || '';
               const pincode = p.postcode ? String(p.postcode).replace(/[^0-9]/g, '').slice(0, 6) : '';
 
-              const subtitleParts = [locality !== name ? locality : '', city, state, pincode].filter(Boolean);
-              const est = calculateDeliveryEstimate(pincode, state, city);
+              // Filter strictly to Bangalore
+              if (!isBangaloreCity(city) && !isBangalorePincode(pincode)) {
+                return;
+              }
+              if (state && !isKarnatakaState(state)) {
+                return;
+              }
 
+              const est = calculateDeliveryEstimate(pincode, 'Karnataka', 'Bengaluru');
+              if (!est.isServiceable) return;
+
+              const subtitleParts = [locality !== name ? locality : '', 'Bengaluru', 'Karnataka', pincode].filter(Boolean);
               const coords = f.geometry && Array.isArray(f.geometry.coordinates) ? f.geometry.coordinates : null;
 
               results.push({
-                title: extractedHouseNo ? `${extractedHouseNo}, ${name || locality || city}` : (name || locality || city),
-                subtitle: subtitleParts.join(', ') || 'India',
+                title: extractedHouseNo ? `${extractedHouseNo}, ${name || locality || 'Bengaluru'}` : (name || locality || 'Bengaluru'),
+                subtitle: subtitleParts.join(', '),
                 house: extractedHouseNo,
                 area: locality || name,
                 street: name !== locality ? name : '',
-                city: city || 'Bengaluru',
-                state: state || 'Karnataka',
+                city: 'Bengaluru',
+                state: 'Karnataka',
                 pincode: pincode,
                 lat: coords ? coords[1] : undefined,
                 lon: coords ? coords[0] : undefined,
@@ -435,26 +374,22 @@ router.get('/search', async (req, res) => {
       }
     }
 
-    // CASE 4: If user typed a specific home address or house number (e.g. 'bidar mailoore 578/1')
-    // Add a top-priority "Deliver to this Home Address" card so their exact home is 100% supported
-    if (extractedHouseNo || rawQuery.split(/\s+/).length >= 2) {
-      const bestCity = results[0] ? results[0].city : (rawQuery.toLowerCase().includes('bidar') ? 'Bidar' : (rawQuery.toLowerCase().includes('latur') ? 'Latur' : 'Bengaluru'));
-      const bestState = results[0] ? results[0].state : (rawQuery.toLowerCase().includes('latur') ? 'Maharashtra' : 'Karnataka');
-      const bestPin = results[0] ? results[0].pincode : (rawQuery.toLowerCase().includes('mailoor') ? '585403' : (rawQuery.toLowerCase().includes('bidar') ? '585401' : (rawQuery.toLowerCase().includes('latur') ? '413512' : '')));
-
-      const est = calculateDeliveryEstimate(bestPin, bestState, bestCity);
+    // CASE 4: Custom home address inside Bangalore (only when house/flat is specified or Bangalore results exist)
+    if ((extractedHouseNo || results.length > 0) && (!pinMatch || isBangalorePincode(pinMatch[1]))) {
+      const bestPin = results[0] && isBangalorePincode(results[0].pincode) ? results[0].pincode : (pinMatch ? pinMatch[1] : '');
+      const est = calculateDeliveryEstimate(bestPin, 'Karnataka', 'Bengaluru');
 
       results.unshift({
         title: `🏠 Deliver to Home: ${rawQuery}`,
-        subtitle: `Custom Home Address • ${bestCity}, ${bestState} ${bestPin ? '(' + bestPin + ')' : ''}`,
+        subtitle: `Custom Home Address • Bengaluru, Karnataka ${bestPin ? '(' + bestPin + ')' : ''}`,
         house: extractedHouseNo || rawQuery.split(',')[0],
         area: cleanQuery,
-        city: bestCity,
-        state: bestState,
+        city: 'Bengaluru',
+        state: 'Karnataka',
         pincode: bestPin,
         deliveryEstimate: est.estimateText,
         deliveryDays: est.deliveryDays,
-        isServiceable: true,
+        isServiceable: est.isServiceable,
         type: 'home'
       });
     }

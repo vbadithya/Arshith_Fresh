@@ -42,10 +42,10 @@ const deliverySettingsSchema = new mongoose.Schema({
     type: Number,
     default: 150
   },
-  // Region definitions (editable in Admin)
+  // Region definitions (Bangalore only)
   southIndiaStates: {
     type: [String],
-    default: ['Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana', 'Kerala']
+    default: ['Karnataka']
   },
   bangalorePincodes: {
     type: [String],
@@ -70,11 +70,11 @@ const deliverySettingsSchema = new mongoose.Schema({
   },
   estimatedDeliveryDays: {
     type: String,
-    default: '3 to 5 business days'
+    default: '1 to 2 business days'
   },
   bannerMessage: {
     type: String,
-    default: 'FREE Delivery on all orders above ₹2,000'
+    default: 'FREE Delivery in Bangalore on all orders above ₹2,000 | Bangalore ₹50'
   }
 }, {
   timestamps: true

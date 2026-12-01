@@ -54,6 +54,19 @@
     let currentTempAddress = null;
     let searchDebounceTimer = null;
 
+    const EXTRA_BANGALORE_PINCODES = new Set(['562107', '562110', '562114']);
+
+    function isBangaloreAddress(loc = {}) {
+        const city = String(loc.city || '').trim().toLowerCase();
+        const state = String(loc.state || '').trim().toLowerCase();
+        const pin = String(loc.pincode || loc.postalCode || '').trim().replace(/[^0-9]/g, '');
+
+        if (state && state !== 'karnataka' && !state.includes('karnataka')) return false;
+        if (city && !city.includes('bangalore') && !city.includes('bengaluru')) return false;
+        if (pin && (!/^[1-9][0-9]{5}$/.test(pin) || (!pin.startsWith('560') && !EXTRA_BANGALORE_PINCODES.has(pin)))) return false;
+        return Boolean(city || pin);
+    }
+
     /**
      * Get persisted location from localStorage or default
      */
@@ -62,7 +75,7 @@
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
-                if (parsed && (parsed.pincode || parsed.city)) {
+                if (parsed && (parsed.pincode || parsed.city) && isBangaloreAddress(parsed)) {
                     return parsed;
                 }
             }
@@ -236,7 +249,7 @@
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                             </svg>
-                            <input type="text" id="locSearchInput" class="arshith-loc-search-input" placeholder="Search area, locality, city or 6-digit PIN code..." autocomplete="off">
+                            <input type="text" id="locSearchInput" class="arshith-loc-search-input" placeholder="Search Bangalore area, locality or 560xxx PIN code..." autocomplete="off">
                             <button type="button" id="locClearSearchBtn" class="arshith-loc-clear-btn" aria-label="Clear search">&times;</button>
                         </div>
 
@@ -281,16 +294,12 @@
                             <ul class="arshith-loc-timeline-list">
                                 <li>
                                     <span class="arshith-loc-bullet-dot"></span>
-                                    <span><strong>South India (Karnataka, AP, Telangana, TN, Kerala):</strong> 2 to 3 business days.</span>
-                                </li>
-                                <li>
-                                    <span class="arshith-loc-bullet-dot"></span>
-                                    <span><strong>Rest of India:</strong> 3 to 5 business days.</span>
+                                    <span><strong>Bangalore (Bengaluru):</strong> 1 to 2 business days (₹50 | FREE above ₹2,000).</span>
                                 </li>
                             </ul>
 
                             <p class="arshith-loc-remote-notice">
-                                Deliveries to remote pin codes may take up to 6–7 business days. You will receive live courier tracking updates throughout.
+                                Currently delivering exclusively across Bangalore (PIN codes 560xxx). You will receive live courier tracking updates throughout.
                             </p>
 
                             <div class="arshith-loc-check-btn-wrap">
@@ -300,8 +309,8 @@
                             </div>
 
                             <div id="locTimelineFeedback" class="arshith-loc-timeline-feedback" style="display: none;">
-                                <span class="loc-feedback-badge">✅ 100% Pan-India Serviceable</span>
-                                <p>Yes, we deliver across all pin codes in India! Use GPS above or search your area / 6-digit PIN code to view your delivery estimate.</p>
+                                <span class="loc-feedback-badge">✅ Bangalore Delivery Only (PIN 560xxx)</span>
+                                <p>We currently deliver across Bangalore (Bengaluru), Karnataka! Use GPS above or search your Bangalore area / 6-digit PIN code (560xxx) to check your delivery estimate.</p>
                             </div>
                         </div>
                     </div>
@@ -352,17 +361,17 @@
                             </div>
                             <div class="arshith-loc-field">
                                 <label class="arshith-loc-label" for="locCityInput">City <span class="req">*</span></label>
-                                <input type="text" id="locCityInput" class="arshith-loc-input" placeholder="e.g. Bengaluru" required>
+                                <input type="text" id="locCityInput" class="arshith-loc-input" placeholder="e.g. Bengaluru" value="Bengaluru" required>
                             </div>
                             <div class="arshith-loc-field">
                                 <label class="arshith-loc-label" for="locStateInput">State <span class="req">*</span></label>
-                                <input type="text" id="locStateInput" class="arshith-loc-input" placeholder="e.g. Karnataka" required>
+                                <input type="text" id="locStateInput" class="arshith-loc-input" value="Karnataka" readonly required>
                             </div>
                             <div class="arshith-loc-field">
                                 <label class="arshith-loc-label" for="locPinInput">6-Digit PIN Code <span class="req">*</span></label>
                                 <input type="text" id="locPinInput" class="arshith-loc-input" placeholder="e.g. 560102" maxlength="6" inputmode="numeric" required>
                                 <div id="locPinErrorMsg" class="arshith-loc-error-msg" style="display: none;">
-                                    Please enter a valid 6-digit Indian PIN code.
+                                    Please enter a valid Bangalore PIN code (560xxx).
                                 </div>
                             </div>
                         </div>
@@ -458,16 +467,17 @@
             const errEl = document.getElementById('locPinErrorMsg');
 
             if (pin.length === 6) {
-                if (/^[1-9][0-9]{5}$/.test(pin)) {
+                if (/^[1-9][0-9]{5}$/.test(pin) && isBangaloreAddress({ pincode: pin })) {
                     pinInput.classList.remove('error');
                     if (errEl) errEl.style.display = 'none';
                     recalculateEstimateForPin(pin);
                 } else {
                     pinInput.classList.add('error');
                     if (errEl) {
-                        errEl.textContent = 'Invalid Indian PIN code (cannot start with 0).';
+                        errEl.textContent = 'Orders are delivered in Bangalore only (PIN 560xxx).';
                         errEl.style.display = 'block';
                     }
+                    recalculateEstimateForPin(pin);
                 }
             } else {
                 pinInput.classList.remove('error');
@@ -906,8 +916,8 @@
             const user = JSON.parse(rawUser);
             const chips = [];
 
-            // Primary address from user profile
-            if (user.city || user.postalCode || user.street) {
+            // Primary address from user profile (Bangalore only)
+            if ((user.city || user.postalCode || user.street) && isBangaloreAddress({ city: user.city, state: user.state, pincode: user.postalCode })) {
                 chips.push({
                     label: 'Primary Address',
                     icon: '🏠',
@@ -918,9 +928,15 @@
                 });
             }
 
-            // Saved addresses array if present
+            // Saved addresses array if present (Bangalore only)
             if (Array.isArray(user.addresses)) {
                 user.addresses.forEach(a => {
+                    const candidate = {
+                        city: a.city || 'Bengaluru',
+                        state: a.state || 'Karnataka',
+                        pincode: a.pincode || a.postalCode || ''
+                    };
+                    if (!isBangaloreAddress(candidate)) return;
                     chips.push({
                         label: a.title || a.type || 'Saved Address',
                         icon: (a.type && a.type.toLowerCase() === 'work') ? '🏢' : '📍',
@@ -928,9 +944,9 @@
                         street: a.street || a.address || '',
                         landmark: a.landmark || '',
                         area: a.area || '',
-                        city: a.city || 'Bengaluru',
-                        state: a.state || 'Karnataka',
-                        pincode: a.pincode || a.postalCode || ''
+                        city: candidate.city,
+                        state: candidate.state,
+                        pincode: candidate.pincode
                     });
                 });
             }
@@ -981,11 +997,11 @@
         const pinInput = document.getElementById('locPinInput');
         const errEl = document.getElementById('locPinErrorMsg');
 
-        // Validation: 6-digit Indian PIN code
-        if (!/^[1-9][0-9]{5}$/.test(pin)) {
+        // Validation: 6-digit Bangalore PIN code
+        if (!/^[1-9][0-9]{5}$/.test(pin) || !isBangaloreAddress({ pincode: pin })) {
             pinInput.classList.add('error');
             if (errEl) {
-                errEl.textContent = 'Please enter a valid 6-digit Indian PIN code.';
+                errEl.textContent = 'Orders are delivered in Bangalore only. Please enter a valid Bangalore PIN code (560xxx).';
                 errEl.style.display = 'block';
             }
             pinInput.focus();
@@ -1000,10 +1016,11 @@
             return;
         }
 
-        if (!city) {
+        if (!city || !isBangaloreAddress({ city, state })) {
             document.getElementById('locCityInput').focus();
+            showAlert('error', '⚠️ Delivery is currently available in Bangalore (Bengaluru), Karnataka only.');
             if (typeof window.showToast === 'function') {
-                window.showToast('Please enter a city.', 'error');
+                window.showToast('Delivery is available in Bangalore (Bengaluru) only.', 'error');
             }
             return;
         }

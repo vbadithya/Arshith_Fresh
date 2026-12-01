@@ -4,7 +4,10 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Order = require('../models/Order');
-const { sendWelcomeRegistrationNotification } = require('../utils/notificationService');
+const {
+  sendWelcomeRegistrationNotification,
+  sendAdminEventAlert
+} = require('../utils/notificationService');
 
 // @route   POST /api/users/register
 // @desc    Register a new customer account
@@ -260,6 +263,16 @@ router.post('/forgot-password', async (req, res) => {
         await transporter.sendMail(mailOptions);
         emailSent = true;
         console.log(`📧 Official email delivered to ${user.email} via Gmail SMTP!`);
+
+        sendAdminEventAlert({
+          subject: `🔐 [Admin] Password Reset Requested: ${user.email}`,
+          heading: '🔐 Password Reset Requested',
+          rows: [
+            { label: 'Customer', value: user.name || 'Customer' },
+            { label: 'Email', value: user.email }
+          ],
+          note: 'A customer requested a password reset link.'
+        }).catch(() => {});
       } catch (err) {
         console.error('Nodemailer delivery error:', err.message);
       }

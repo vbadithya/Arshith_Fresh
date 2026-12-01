@@ -8135,10 +8135,10 @@ window.closeBlogModal = closeBlogModal;
                         });
                     });
 
-                    const diff = 1000 - subtotal;
-                    const shippingNote = subtotal >= 1000
-                        ? "✨ **FREE Delivery Unlocked!** (Cart total exceeds ₹1,000)"
-                        : `🚚 Add **₹${diff}** more to unlock **FREE Delivery** across India!`;
+                    const diff = 2000 - subtotal;
+                    const shippingNote = subtotal >= 2000
+                        ? "✨ **FREE Delivery Unlocked!** (Cart total exceeds ₹2,000)"
+                        : `🚚 Add **₹${diff}** more to unlock **FREE Delivery** in Bangalore!`;
 
                     reply = `🛒 **Your Current Shopping Cart (${totalQty} item${totalQty > 1 ? 's' : ''}):**\n\n${itemsText.join('\n')}\n\n💰 **Cart Subtotal: ₹${subtotal}**\n${shippingNote}\n\nYou can click below to checkout or review on the Cart page.`;
                     matched = cartCards;
@@ -8172,14 +8172,14 @@ window.closeBlogModal = closeBlogModal;
                     ];
                 }
             } else if (/shipping|delivery|dispatch|track|where is my order/i.test(lower)) {
-                reply = "🚚 **Arshith Fresh Delivery & Shipping:**\n• **FREE Shipping** on all orders above ₹1,000 across India!\n• Deliveries arrive in **3-5 business days**.\n• Live SMS & WhatsApp tracking links are dispatched with every order.";
+                reply = "🚚 **Arshith Fresh Delivery & Shipping (Bangalore Only):**\n• We currently deliver orders exclusively in **Bangalore (Bengaluru)** (PIN 560xxx).\n• **FREE Shipping** on orders above ₹2,000 (₹50 local express fee below ₹2,000).\n• Deliveries arrive in **1–2 business days**.\n• Live SMS & WhatsApp tracking links are dispatched with every order.";
                 chips = ["How do I check my order status?", "Do you deliver to my location?", "Which payment methods are supported?"];
             } else if (/return|refund|cancel|damage|broken|leak/i.test(lower)) {
                 reply = "🔄 **Hassle-Free 7-Day Guarantee:**\n• We offer free replacement or 100% refund for damaged, leaked, or incorrect deliveries.\n• Reach out to **support@arshithfresh.com** or WhatsApp **+91 9945676029** with photos within 7 days of delivery.";
                 chips = ["How long does a refund take?", "Can I cancel an order?", "Talk to Support"];
                 actions = [{ label: 'WhatsApp Return Desk', value: 'https://wa.me/919945676029' }];
             } else if (/coupon|discount|offer|promo|code|deal|save/i.test(lower)) {
-                reply = "🎉 **Exclusive Savings & Discounts:**\n• Apply coupon code **WELCOME10** at checkout for **10% OFF** your order!\n• Get automatic **FREE Delivery** on all cart values of ₹1,000 and above.";
+                reply = "🎉 **Exclusive Savings & Discounts:**\n• Apply active coupon code **SUPER079** at checkout for **10% OFF** on orders above ₹2,000!\n• Get automatic **FREE Delivery** in Bangalore on orders of ₹2,000 and above.";
                 chips = ["Shop Products", "How do I apply a coupon?", "Are discounts available for bulk purchases?"];
             } else if (/payment|pay|upi|card|cod|cash on delivery|money deducted/i.test(lower)) {
                 reply = "💳 **Supported Payment Methods:**\n• We accept 100% secure online payments only: UPI (Google Pay, PhonePe, Paytm), Credit & Debit Cards, Net Banking, and Wallets.\n• 🚫 **Cash on Delivery (COD) is NOT available.**\n• If payment was deducted without order confirmation, banks auto-refund within 24-48 hours.";
@@ -8187,7 +8187,7 @@ window.closeBlogModal = closeBlogModal;
             } else if (/\b(under|below|less than|within|cheaper than|up to|cost\s*under|cost\s*of)\s*(?:rs\.?|inr|₹)?\s*(\d+)/i.test(lower) || /\b(\d+)\s*(?:cost|rupees|rs)?\s*(?:under|below|or less)\b/i.test(lower) || /\b(cheapest|lowest price|most affordable|budget|low price)\b/i.test(lower)) {
                 const maxMatch = lower.match(/\b(?:under|below|less than|within|cheaper than|up to|cost\s*under|cost\s*of)\s*(?:rs\.?|inr|₹)?\s*(\d+)/i) || lower.match(/\b(\d+)\s*(?:cost|rupees|rs)?\s*(?:under|below|or less)\b/i);
                 const maxP = maxMatch ? parseInt(maxMatch[1], 10) : 500;
-                reply = `Here are our verified 100% natural products under **₹${maxP}** directly from our inventory (starting from just **₹49**):\n\n• **Chilli Powder** — ₹49 (100g)\n• **Flax Seeds** — ₹90 (200g)\n• **Castor Oil** — ₹112 (250ml)\n• **Sesame Oil** — ₹115 (250ml)\n• **Coconut Oil** — ₹174 (250ml)\n• **Groundnut Oil** — ₹399 (1L)\n\n💡 *Tip: Add items totaling ₹1,000 or more to get **FREE Delivery** across India! Use coupon **WELCOME10** for 10% off.*`;
+                reply = `Here are our verified 100% natural products under **₹${maxP}** directly from our inventory (starting from just **₹49**):\n\n• **Chilli Powder** — ₹49 (100g)\n• **Flax Seeds** — ₹90 (200g)\n• **Castor Oil** — ₹112 (250ml)\n• **Sesame Oil** — ₹115 (250ml)\n• **Coconut Oil** — ₹174 (250ml)\n• **Groundnut Oil** — ₹399 (1L)\n\n💡 *Tip: Add items totaling ₹2,000 or more to get **FREE Delivery** in Bangalore! Use coupon **SUPER079** for 10% off.*`;
                 matched = [
                     { id: "chilli-powder-premium", name: "Chilli Powder (Premium Quality)", price: 49, unit: "100 g", image: "/assets/images/products/powders/chilli_powder.jpg" },
                     { id: "castor-oil-premium", name: "Castor Oil (Premium Quality)", price: 112, unit: "250 ml", image: "/assets/images/products/castor_oil_250ml.png" },

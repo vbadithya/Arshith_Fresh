@@ -1487,6 +1487,9 @@
                 <div class="checkout-section-title" style="margin-top: 24px;">
                     <span>Delivery</span>
                 </div>
+                <div style="font-size: 12.5px; color: #0f7139; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: 600;">
+                    📍 Delivery available in Bangalore (Bengaluru) only (PIN 560xxx)
+                </div>
 
                 <div style="margin-bottom: 12px;">
                     <select class="form-select-control" id="countrySelect">
@@ -1500,7 +1503,7 @@
                 </div>
 
                 <div class="input-icon-wrap address-autocomplete-wrapper" style="margin-top: 12px;" id="shippingAddressWrap">
-                    <input type="text" placeholder="Address (Type starting letter to locate address)" required class="form-input-control" id="addressInput" autocomplete="off" style="padding-right: 42px !important;">
+                    <input type="text" placeholder="Address (Type Bangalore area to locate address)" required class="form-input-control" id="addressInput" autocomplete="off" style="padding-right: 42px !important;">
                     <span class="input-icon-right locate-btn" id="locateAddressBtn" title="Auto-detect current location (GPS)" style="cursor: pointer; pointer-events: auto;">🔍</span>
                     <div class="address-dropdown" id="addressDropdown" style="display: none;"></div>
                 </div>
@@ -1510,19 +1513,11 @@
                 </div>
 
                 <div class="triple-inputs-grid">
-                    <input type="text" placeholder="City" required class="form-input-control" id="cityInput">
+                    <input type="text" placeholder="City (Bengaluru)" value="Bengaluru" required class="form-input-control" id="cityInput">
                     <select class="form-select-control" id="stateSelect">
                         <option value="Karnataka" selected>Karnataka</option>
-                        <option value="Andhra Pradesh">Andhra Pradesh</option>
-                        <option value="Telangana">Telangana</option>
-                        <option value="Tamil Nadu">Tamil Nadu</option>
-                        <option value="Maharashtra">Maharashtra</option>
-                        <option value="Delhi">Delhi</option>
-                        <option value="Gujarat">Gujarat</option>
-                        <option value="Kerala">Kerala</option>
-                        <option value="Other">Other</option>
                     </select>
-                    <input type="text" placeholder="PIN code" required class="form-input-control" id="pinCodeInput">
+                    <input type="text" placeholder="PIN code (560xxx)" required class="form-input-control" id="pinCodeInput">
                 </div>
 
                 <div class="input-icon-wrap" style="margin-top: 12px;">
@@ -1562,6 +1557,9 @@
                     </div>
                     <div class="payment-option-body">
                         You'll be securely prompted by the official Razorpay payment modal to complete payment via UPI (GPay, PhonePe, Paytm), Credit/Debit Card, NetBanking, or Wallet.
+                    </div>
+                    <div id="paymentMaintenanceBanner" style="margin: 0 14px 12px 14px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 12.5px; color: #92400e; font-weight: 600;">
+                        🛠️ Online payment server is under service for 15 days. Please shop from our offline store in Bengaluru.
                     </div>
                 </div>
 
@@ -1611,25 +1609,17 @@
                         <div class="triple-inputs-grid" style="margin-top: 12px;">
                             <div>
                                 <label style="display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 5px;">City</label>
-                                <input type="text" id="billingCityInput" placeholder="City" class="form-input-control">
+                                <input type="text" id="billingCityInput" placeholder="City (Bengaluru)" value="Bengaluru" class="form-input-control">
                             </div>
                             <div>
                                 <label style="display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 5px;">State</label>
                                 <select id="billingStateSelect" class="form-select-control">
-                                    <option value="Andhra Pradesh">Andhra Pradesh</option>
-                                    <option value="Telangana">Telangana</option>
                                     <option value="Karnataka" selected>Karnataka</option>
-                                    <option value="Tamil Nadu">Tamil Nadu</option>
-                                    <option value="Maharashtra">Maharashtra</option>
-                                    <option value="Kerala">Kerala</option>
-                                    <option value="Delhi">Delhi</option>
-                                    <option value="Gujarat">Gujarat</option>
-                                    <option value="Other">Other</option>
                                 </select>
                             </div>
                             <div>
                                 <label style="display: block; font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 5px;">PIN code</label>
-                                <input type="text" id="billingPinCodeInput" placeholder="PIN code" class="form-input-control">
+                                <input type="text" id="billingPinCodeInput" placeholder="PIN code (560xxx)" class="form-input-control">
                             </div>
                         </div>
 
@@ -1687,14 +1677,14 @@
             <div id="appliedCouponTag" class="applied-coupon-tag" style="display: none;">
                 <div class="coupon-tag-info">
                     <span class="coupon-tag-icon">🎟️</span>
-                    <span id="appliedCouponCodeText">SAVE10</span>
-                    <span id="appliedCouponSaveText" style="font-weight: 500; color: #0b542a; font-size: 12px;">(10% OFF)</span>
+                    <span id="appliedCouponCodeText">COUPON</span>
+                    <span id="appliedCouponSaveText" style="font-weight: 500; color: #0b542a; font-size: 12px;">(Applied)</span>
                 </div>
                 <button type="button" class="remove-coupon-btn" onclick="removeCoupon()" title="Remove coupon" aria-label="Remove coupon">&times;</button>
             </div>
 
             <div class="discount-code-wrap">
-                <input type="text" id="discountInput" placeholder="Discount code (e.g. SAVE10)" class="discount-input">
+                <input type="text" id="discountInput" placeholder="Discount code (e.g. SUPER079)" class="discount-input">
                 <button type="button" id="applyCouponBtn" class="discount-apply-btn" onclick="applyCoupon()">Apply</button>
             </div>
 
@@ -1791,7 +1781,7 @@
                         <div class="bill-row-label" style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                             <span class="bill-icon">🛵</span>
                             <span>Delivery charge</span>
-                            <span class="bill-info-icon" title="Above ₹2,000: FREE Everywhere | Bangalore: ₹50 | South India: ₹145/₹100 | Rest of India: ₹150">i</span>
+                            <span class="bill-info-icon" title="Bangalore Delivery: ₹50 | Orders ₹2,000+: FREE">i</span>
                             <span id="checkoutDeliveryRegionBadge" style="display:none; font-size:11px; padding:2px 7px; border-radius:10px; font-weight:600; background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; margin-left:4px;">Bangalore Local</span>
                         </div>
                         <div class="bill-row-value">
@@ -1874,6 +1864,23 @@
         </div>
     </div>
 
+    <!-- PAYMENT MAINTENANCE HOLD MODAL -->
+    <div id="paymentMaintenanceModal" class="order-success-modal" onclick="if(event.target === this) closePaymentMaintenanceModal()">
+        <div class="order-success-box" style="max-width: 440px;">
+            <div class="success-icon-circle" style="background: #fef3c7; color: #b45309; border: 2px solid #fde68a; font-size: 30px;">🛠️</div>
+            <h2 class="success-title" style="color: #92400e;">Payment Server Under Service</h2>
+            <p class="success-desc" id="paymentMaintenanceMsgText" style="color: #475569; font-size: 14px; line-height: 1.6;">
+                Our online payment server is currently under service for the next <strong>15 days</strong>, so online payments are temporarily unavailable. Please shop from our offline store during this time.
+            </p>
+            <div class="order-info-pill" style="background: #f0fdf4; border: 1px solid #bbf7d0; text-align: left;">
+                <div style="color: #0f7139; font-weight: 700; margin-bottom: 4px;">🏪 Visit Our Offline Store:</div>
+                <div><strong>Address:</strong> Arshith Fresh, Bengaluru, Karnataka - 560076</div>
+                <div><strong>Phone / WhatsApp:</strong> +91 9945676029 / +91 8618471424</div>
+            </div>
+            <button type="button" class="btn-continue-store" onclick="closePaymentMaintenanceModal()" style="border: none; cursor: pointer; width: 100%;">OK, Got It</button>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script src="../assets/js/script.js?v=3.8"></script>
     <script>
@@ -1882,6 +1889,7 @@
         let appliedCouponCode = "";
         let appliedDiscount = 0;
         let selectedDonationAmount = 0;
+        let isPaymentMaintenanceHold = true;
         const API_BASE = (window.location.origin && window.location.origin.includes(':5000'))
             ? ""
             : (window.location.origin && window.location.origin.startsWith('http') && !window.location.origin.includes(':5500') && !window.location.origin.includes(':8080') && !window.location.origin.includes('127.0.0.1'))
@@ -1920,6 +1928,44 @@
             }
         }
 
+        function openPaymentMaintenanceModal(customMsg) {
+            const modal = document.getElementById("paymentMaintenanceModal");
+            const msgEl = document.getElementById("paymentMaintenanceMsgText");
+            if (msgEl && customMsg) {
+                msgEl.textContent = customMsg;
+            }
+            if (modal) {
+                modal.classList.add("active");
+                modal.style.display = "flex";
+            } else {
+                alert(customMsg || "Our online payment server is under service for 15 days. Please shop from our offline store.");
+            }
+        }
+
+        function closePaymentMaintenanceModal() {
+            const modal = document.getElementById("paymentMaintenanceModal");
+            if (modal) {
+                modal.classList.remove("active");
+                modal.style.display = "none";
+            }
+        }
+
+        async function fetchPaymentMaintenanceStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/api/payment/status`);
+                if (res.ok) {
+                    const data = await res.json();
+                    isPaymentMaintenanceHold = Boolean(data && data.maintenance);
+                    const banner = document.getElementById("paymentMaintenanceBanner");
+                    if (banner) {
+                        banner.style.display = isPaymentMaintenanceHold ? "block" : "none";
+                    }
+                }
+            } catch (e) {
+                console.debug("Payment status check fallback:", e);
+            }
+        }
+
         function selectPaymentMethod(method) {
             selectedPayment = "Razorpay";
             const rzpCard = document.getElementById("cardRazorpay");
@@ -1927,6 +1973,9 @@
             const btnText = document.getElementById("payNowBtnText");
             if (btnText && typeof finalTotal !== "undefined") {
                 btnText.textContent = `Pay ₹${Math.round(finalTotal)} via Razorpay`;
+            }
+            if (isPaymentMaintenanceHold) {
+                openPaymentMaintenanceModal();
             }
         }
 
@@ -1953,6 +2002,18 @@
             }
         }
 
+        const EXTRA_BANGALORE_PINCODES = new Set(["562107", "562110", "562114"]);
+        function isBangaloreLocation(loc = {}) {
+            const city = String(loc.city || "").trim().toLowerCase();
+            const state = String(loc.state || "").trim().toLowerCase();
+            const pin = String(loc.pincode || loc.postalCode || "").trim().replace(/[^0-9]/g, "");
+
+            if (state && state !== "karnataka" && !state.includes("karnataka")) return false;
+            if (city && !city.includes("bangalore") && !city.includes("bengaluru")) return false;
+            if (pin && (!/^[1-9][0-9]{5}$/.test(pin) || (!pin.startsWith("560") && !EXTRA_BANGALORE_PINCODES.has(pin)))) return false;
+            return Boolean(city || pin);
+        }
+
         function getDeliverySettings() {
             try {
                 if (window.DELIVERY_SETTINGS) return window.DELIVERY_SETTINGS;
@@ -1963,22 +2024,9 @@
                 isFreeShippingForAll: false,
                 freeShippingThreshold: 2000,
                 bangaloreCharge: 50,
-                southIndiaTier1Charge: 145,
-                southIndiaTier2Threshold: 1000,
-                southIndiaTier2Charge: 100,
-                restOfIndiaCharge: 150,
-                southIndiaStates: [
-                    "Tamil Nadu",
-                    "Karnataka",
-                    "Andhra Pradesh",
-                    "Telangana",
-                    "Kerala"
-                ],
+                southIndiaStates: ["Karnataka"],
                 bangalorePincodes: ["560"],
-                standardCharge: 50,
-                enableMidTier: true,
-                midTierThreshold: 1000,
-                midTierCharge: 100
+                standardCharge: 50
             };
         }
 
@@ -1995,75 +2043,54 @@
 
         function calculateDeliveryChargeBreakdown(subtotal, customLoc) {
             if (!subtotal || subtotal <= 0) {
-                return { charge: 0, originalRate: 0, isFree: true, region: 'Free', regionTag: 'Free', ruleText: 'Empty Cart' };
+                return { charge: 0, originalRate: 0, isFree: true, region: 'Free', regionTag: 'Free', isServiceable: true, ruleText: 'Empty Cart' };
             }
             const cfg = getDeliverySettings();
+            const loc = customLoc || getCustomerDeliveryLocation();
+            const hasLoc = Boolean((loc.city && loc.city.trim()) || (loc.pincode && loc.pincode.trim()));
+            const serviceable = !hasLoc || isBangaloreLocation(loc);
+
+            if (!serviceable) {
+                return {
+                    charge: 0,
+                    originalRate: Number(cfg.bangaloreCharge !== undefined ? cfg.bangaloreCharge : 50),
+                    isFree: false,
+                    isServiceable: false,
+                    region: 'Bangalore Only',
+                    regionTag: 'Bangalore Only',
+                    ruleText: 'Orders are delivered in Bangalore (Bengaluru) only.'
+                };
+            }
 
             // 1. Universal Free Shipping Promotion
             if (cfg.isFreeShippingForAll) {
-                return { charge: 0, originalRate: 150, isFree: true, region: 'All India Free', regionTag: 'Free Delivery', ruleText: '100% Free Shipping Promotion' };
+                return { charge: 0, originalRate: 50, isFree: true, isServiceable: true, region: 'Bangalore Free', regionTag: 'Free Delivery', ruleText: '100% Free Delivery in Bangalore' };
             }
 
             const freeThreshold = Number(cfg.freeShippingThreshold !== undefined ? cfg.freeShippingThreshold : 2000);
-            const loc = customLoc || getCustomerDeliveryLocation();
-            const city = (loc.city || "").toLowerCase();
-            const state = (loc.state || "").toLowerCase();
-            const pincode = String(loc.pincode || "").trim();
+            const baseRate = Number(cfg.bangaloreCharge !== undefined ? cfg.bangaloreCharge : 50);
 
-            // Determine Regional Base Rate
-            let baseRate = 150;
-            let regionName = "Rest of India";
-            let regionTag = "Rest of India";
-
-            const bangalorePincodes = Array.isArray(cfg.bangalorePincodes) ? cfg.bangalorePincodes : ["560"];
-            const isBangalore = city.includes("bangalore") || city.includes("bengaluru") || (pincode && bangalorePincodes.some(p => pincode.startsWith(p)));
-
-            const southStates = (Array.isArray(cfg.southIndiaStates) && cfg.southIndiaStates.length > 0 
-                ? cfg.southIndiaStates 
-                : ["Karnataka", "Tamil Nadu", "Andhra Pradesh", "Telangana", "Kerala"]
-            ).map(s => String(s).trim().toLowerCase());
-
-            const isSouthIndia = southStates.some(s => s && (state.includes(s) || s.includes(state))) ||
-                city.includes('chennai') || city.includes('hyderabad') || city.includes('mysore') || city.includes('kochi') || city.includes('visakhapatnam') || city.includes('vijayawada');
-
-            if (isBangalore) {
-                regionName = "Bangalore";
-                regionTag = "Bangalore Local";
-                baseRate = Number(cfg.bangaloreCharge !== undefined ? cfg.bangaloreCharge : 50);
-            } else if (isSouthIndia) {
-                regionName = "South India";
-                regionTag = "South India";
-                const tier2Threshold = Number(cfg.southIndiaTier2Threshold !== undefined ? cfg.southIndiaTier2Threshold : 1000);
-                if (subtotal >= tier2Threshold) {
-                    baseRate = Number(cfg.southIndiaTier2Charge !== undefined ? cfg.southIndiaTier2Charge : 100);
-                } else {
-                    baseRate = Number(cfg.southIndiaTier1Charge !== undefined ? cfg.southIndiaTier1Charge : 145);
-                }
-            } else {
-                regionName = "Rest of India";
-                regionTag = "Rest of India";
-                baseRate = Number(cfg.restOfIndiaCharge !== undefined ? cfg.restOfIndiaCharge : 150);
-            }
-
-            // Universal Free Shipping if subtotal >= freeThreshold (₹2,000)
+            // Free Shipping if subtotal >= freeThreshold (₹2,000)
             if (subtotal >= freeThreshold) {
                 return {
                     charge: 0,
                     isFree: true,
+                    isServiceable: true,
                     originalRate: baseRate,
-                    region: regionName,
+                    region: "Bangalore",
                     regionTag: "Free Delivery",
-                    ruleText: `FREE delivery applied for orders above ₹${freeThreshold} (Saved ₹${baseRate})`
+                    ruleText: `FREE delivery in Bangalore for orders above ₹${freeThreshold} (Saved ₹${baseRate})`
                 };
             }
 
             return {
                 charge: baseRate,
                 isFree: false,
+                isServiceable: true,
                 originalRate: baseRate,
-                region: regionName,
-                regionTag: regionTag,
-                ruleText: `₹${baseRate} delivery fee for ${regionName}`
+                region: "Bangalore",
+                regionTag: "Bangalore Local",
+                ruleText: `₹${baseRate} delivery fee for Bangalore`
             };
         }
 
@@ -2115,15 +2142,11 @@
             const infoEl = document.querySelector('.bill-row-label .bill-info-icon');
             if (infoEl && cfg) {
                 if (cfg.isFreeShippingForAll) {
-                    infoEl.title = "100% FREE Delivery on all orders across India!";
+                    infoEl.title = "100% FREE Delivery on all orders across Bangalore!";
                 } else {
                     const freeTh = cfg.freeShippingThreshold || 2000;
                     const blr = cfg.bangaloreCharge || 50;
-                    const s1 = cfg.southIndiaTier1Charge || 145;
-                    const s2Th = cfg.southIndiaTier2Threshold || 1000;
-                    const s2 = cfg.southIndiaTier2Charge || 100;
-                    const roi = cfg.restOfIndiaCharge || 150;
-                    infoEl.title = `• Orders ₹${freeTh}+: FREE Delivery Everywhere\n• Bangalore: ₹${blr}\n• South India: ₹${s1} (<₹${s2Th}) | ₹${s2} (₹${s2Th}-₹${freeTh - 1})\n• Rest of India: ₹${roi}`;
+                    infoEl.title = `• Bangalore Delivery Only\n• Orders ₹${freeTh}+: FREE Delivery\n• Orders under ₹${freeTh}: ₹${blr}`;
                 }
             }
         }
@@ -2532,7 +2555,7 @@
                 return sum + (pr.originalPrice * (item.quantity || item.qty || 1));
             }, 0);
 
-            // Dynamic Regional Delivery Fee: Above ₹2,000: FREE | Bangalore: ₹50 | South India: ₹145/₹100 | Rest of India: ₹150
+            // Bangalore-Only Delivery Fee: Above ₹2,000: FREE | Bangalore: ₹50
             const deliveryInfo = calculateDeliveryChargeBreakdown(subtotal);
             const deliveryCharge = deliveryInfo.charge;
             const shippingEl = document.getElementById("checkoutShipping");
@@ -2541,19 +2564,19 @@
 
             if (shippingBadgeEl) {
                 shippingBadgeEl.style.display = "inline-block";
-                shippingBadgeEl.textContent = deliveryInfo.regionTag || "Standard";
-                if (deliveryInfo.isFree) {
+                shippingBadgeEl.textContent = deliveryInfo.regionTag || "Bangalore Local";
+                if (!deliveryInfo.isServiceable) {
+                    shippingBadgeEl.style.background = "#fef2f2";
+                    shippingBadgeEl.style.color = "#991b1b";
+                    shippingBadgeEl.style.borderColor = "#fecaca";
+                } else if (deliveryInfo.isFree) {
                     shippingBadgeEl.style.background = "#ecfdf5";
                     shippingBadgeEl.style.color = "#065f46";
                     shippingBadgeEl.style.borderColor = "#a7f3d0";
-                } else if (deliveryInfo.regionTag && deliveryInfo.regionTag.includes("Bangalore")) {
+                } else {
                     shippingBadgeEl.style.background = "#eff6ff";
                     shippingBadgeEl.style.color = "#1e40af";
                     shippingBadgeEl.style.borderColor = "#bfdbfe";
-                } else {
-                    shippingBadgeEl.style.background = "#fffbeb";
-                    shippingBadgeEl.style.color = "#b45309";
-                    shippingBadgeEl.style.borderColor = "#fde68a";
                 }
             }
 
@@ -2752,26 +2775,26 @@
                             pEl.value = formatPhoneWithPrefix(currentUser.phone);
                         }
                     }
-                    if (currentUser.street && !document.getElementById('addressInput').value) {
+                    if (currentUser.street && !document.getElementById('addressInput').value && isBangaloreLocation({ city: currentUser.city, state: currentUser.state, pincode: currentUser.postalCode })) {
                         document.getElementById('addressInput').value = currentUser.street;
                     }
-                    if (currentUser.city && !document.getElementById('cityInput').value) {
+                    if (currentUser.city && isBangaloreLocation({ city: currentUser.city })) {
                         document.getElementById('cityInput').value = currentUser.city;
                     }
-                    if (currentUser.postalCode && !document.getElementById('pinCodeInput').value) {
+                    if (currentUser.postalCode && !document.getElementById('pinCodeInput').value && isBangaloreLocation({ pincode: currentUser.postalCode })) {
                         document.getElementById('pinCodeInput').value = currentUser.postalCode;
                     }
                 }
             } catch(e) {}
 
-            // Autofill confirmed delivery location if available
+            // Autofill confirmed Bangalore delivery location if available
             try {
                 const deliveryLoc = JSON.parse(localStorage.getItem('arshith_delivery_location'));
-                if (deliveryLoc && deliveryLoc.pincode) {
-                    if (!document.getElementById('pinCodeInput').value) {
+                if (deliveryLoc && isBangaloreLocation(deliveryLoc)) {
+                    if (!document.getElementById('pinCodeInput').value && deliveryLoc.pincode) {
                         document.getElementById('pinCodeInput').value = deliveryLoc.pincode;
                     }
-                    if (!document.getElementById('cityInput').value && deliveryLoc.city) {
+                    if (deliveryLoc.city) {
                         document.getElementById('cityInput').value = deliveryLoc.city;
                     }
                     if (deliveryLoc.state && document.getElementById('stateSelect')) {
@@ -2887,30 +2910,26 @@
             const subtotal = items.reduce((sum, item) => sum + ((item.price || 0) * (item.quantity || item.qty || 1)), 0);
 
             try {
-                let coupons = window.STORE_COUPONS;
-                if (!coupons) {
-                    const res = await fetch(`${API_BASE}/api/coupons`);
-                    if (res.ok) {
-                        coupons = await res.json();
-                        window.STORE_COUPONS = coupons;
-                    }
-                }
-                if (!coupons || coupons.length === 0) {
-                    coupons = [
-                        { code: 'SAVE10', discountPercent: 10, minOrderAmount: 1000, description: '10% OFF > ₹1,000' },
-                        { code: 'SAVE15', discountPercent: 15, minOrderAmount: 3000, description: '15% OFF > ₹3,000' },
-                        { code: 'SAVE20', discountPercent: 20, minOrderAmount: 5000, description: '20% OFF > ₹5,000' },
-                        { code: 'SAVE50', discountPercent: 50, minOrderAmount: 10000, description: '50% OFF > ₹10,000' }
-                    ];
-                }
+                const res = await fetch(`${API_BASE}/api/coupons`);
+                const coupons = res.ok ? await res.json() : [];
+                window.STORE_COUPONS = Array.isArray(coupons) ? coupons : [];
 
                 const badgeEl = document.getElementById("couponsCountBadge");
                 if (badgeEl) {
-                    badgeEl.textContent = `${coupons.length} Offers`;
-                    badgeEl.style.display = "inline-block";
+                    if (window.STORE_COUPONS.length > 0) {
+                        badgeEl.textContent = `${window.STORE_COUPONS.length} Offer${window.STORE_COUPONS.length > 1 ? 's' : ''}`;
+                        badgeEl.style.display = "inline-block";
+                    } else {
+                        badgeEl.style.display = "none";
+                    }
                 }
 
-                container.innerHTML = coupons.map(c => {
+                if (window.STORE_COUPONS.length === 0) {
+                    container.innerHTML = `<div style="font-size:12px; color:#64748b; padding:6px 0;">No active coupon offers available right now.</div>`;
+                    return;
+                }
+
+                container.innerHTML = window.STORE_COUPONS.map(c => {
                     const isApplied = appliedCouponCode === c.code;
                     const isEligible = subtotal >= (c.minOrderAmount || 0);
                     const chipClass = isApplied ? 'coupon-chip-card active-applied' : (isEligible ? 'coupon-chip-card eligible' : 'coupon-chip-card');
@@ -2937,6 +2956,10 @@
 
         async function handlePlaceOrder(e) {
             if (e && typeof e.preventDefault === 'function') e.preventDefault();
+            if (isPaymentMaintenanceHold) {
+                openPaymentMaintenanceModal();
+                return;
+            }
             const btn = document.getElementById("payNowBtn");
             const btnText = document.getElementById("payNowBtnText");
 
@@ -2985,16 +3008,30 @@
                 return;
             }
 
-            // 4. Validate City
+            // 4. Validate City (Bangalore only)
             if (!city) {
-                markInvalidField(document.getElementById("cityInput"), "Please enter your city.");
+                markInvalidField(document.getElementById("cityInput"), "Please enter your city (Bengaluru).");
+                return;
+            }
+            if (!isBangaloreLocation({ city })) {
+                markInvalidField(document.getElementById("cityInput"), "We currently deliver only in Bangalore (Bengaluru). Please enter a Bangalore delivery address.");
                 return;
             }
 
-            // 5. Validate PIN Code
+            // 4b. Validate State (Karnataka only)
+            if (!state || !state.toLowerCase().includes("karnataka")) {
+                markInvalidField(document.getElementById("stateSelect"), "Delivery is available only in Bengaluru, Karnataka.");
+                return;
+            }
+
+            // 5. Validate PIN Code (Bangalore PIN codes only)
             const cleanPin = pinCode.replace(/\D/g, '');
             if (!pinCode || cleanPin.length !== 6) {
-                markInvalidField(document.getElementById("pinCodeInput"), "Please enter a valid 6-digit Indian postal PIN code.");
+                markInvalidField(document.getElementById("pinCodeInput"), "Please enter a valid 6-digit Bangalore PIN code (560xxx).");
+                return;
+            }
+            if (!isBangaloreLocation({ pincode: cleanPin })) {
+                markInvalidField(document.getElementById("pinCodeInput"), "Orders are delivered in Bangalore only. Please enter a valid Bangalore PIN code (560xxx).");
                 return;
             }
 
@@ -3122,6 +3159,13 @@
 
                 const createData = await createRes.json();
                 if (!createRes.ok || !createData.success) {
+                    if (createData && createData.maintenance) {
+                        isPaymentMaintenanceHold = true;
+                        openPaymentMaintenanceModal(createData.message);
+                        if (btn) btn.disabled = false;
+                        if (btnText) btnText.textContent = `Pay ₹${Math.round(finalTotal)} via Razorpay`;
+                        return;
+                    }
                     throw new Error(createData.message || "Could not initialize Razorpay checkout");
                 }
 
@@ -4146,15 +4190,6 @@
             { name: "Avalahalli, Old Madras Road", city: "Bengaluru", state: "Karnataka", pincode: "560049" },
             { name: "Agara Junction, HSR Layout Sector 1", city: "Bengaluru", state: "Karnataka", pincode: "560102" },
             { name: "Airport Road, Kodihalli", city: "Bengaluru", state: "Karnataka", pincode: "560008" },
-            { name: "Ameerpet Metro Station Road", city: "Hyderabad", state: "Telangana", pincode: "500016" },
-            { name: "Anna Nagar 2nd Avenue", city: "Chennai", state: "Tamil Nadu", pincode: "600040" },
-            { name: "Adyar 1st Cross Road, Gandhi Nagar", city: "Chennai", state: "Tamil Nadu", pincode: "600020" },
-            { name: "Andheri West, Lokhandwala Complex", city: "Mumbai", state: "Maharashtra", pincode: "400053" },
-            { name: "Andheri East, MIDC Central Road", city: "Mumbai", state: "Maharashtra", pincode: "400093" },
-            { name: "Aundh, ITI Road", city: "Pune", state: "Maharashtra", pincode: "411007" },
-            { name: "Auto Nagar Main Road", city: "Vijayawada", state: "Andhra Pradesh", pincode: "520007" },
-            { name: "Akkayyapalem Main Road", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530016" },
-            { name: "Abids Road, Gunfoundry", city: "Hyderabad", state: "Telangana", pincode: "500001" },
 
             // B
             { name: "Balaji Comforts for Gents, 7th Cross, BTM 2nd Stage", city: "Bengaluru", state: "Karnataka", pincode: "560076" },
@@ -4182,12 +4217,6 @@
             { name: "Banaswadi Main Road, Dodda Banaswadi", city: "Bengaluru", state: "Karnataka", pincode: "560043" },
             { name: "Bilekahalli, Vijaya Bank Layout", city: "Bengaluru", state: "Karnataka", pincode: "560076" },
             { name: "Bommasandra Industrial Area, Hosur Road", city: "Bengaluru", state: "Karnataka", pincode: "560099" },
-            { name: "Banjara Hills Road No 12", city: "Hyderabad", state: "Telangana", pincode: "500034" },
-            { name: "Bandra West, Linking Road", city: "Mumbai", state: "Maharashtra", pincode: "400050" },
-            { name: "Bandra East, BKC (Bandra Kurla Complex)", city: "Mumbai", state: "Maharashtra", pincode: "400051" },
-            { name: "Besant Nagar, 2nd Avenue", city: "Chennai", state: "Tamil Nadu", pincode: "600090" },
-            { name: "Benz Circle, MG Road", city: "Vijayawada", state: "Andhra Pradesh", pincode: "520010" },
-            { name: "Borivali West, Shimpoli Road", city: "Mumbai", state: "Maharashtra", pincode: "400092" },
 
             // C
             { name: "Commercial Street, Tasker Town", city: "Bengaluru", state: "Karnataka", pincode: "560001" },
@@ -4202,11 +4231,6 @@
             { name: "Carmelaram, Sarjapur Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560035" },
             { name: "Chikkalasandra, Uttarahalli Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560061" },
             { name: "Choodasandra, Central Jail Road", city: "Bengaluru", state: "Karnataka", pincode: "560099" },
-            { name: "Cyber Towers, Hitec City", city: "Hyderabad", state: "Telangana", pincode: "500081" },
-            { name: "Connaught Place, Inner Circle", city: "New Delhi", state: "Delhi", pincode: "110001" },
-            { name: "Camp, MG Road", city: "Pune", state: "Maharashtra", pincode: "411001" },
-            { name: "Chembur, Diamond Garden", city: "Mumbai", state: "Maharashtra", pincode: "400071" },
-            { name: "Chandanagar Main Road", city: "Hyderabad", state: "Telangana", pincode: "500050" },
 
             // D
             { name: "Domlur Layout, 1st Stage", city: "Bengaluru", state: "Karnataka", pincode: "560071" },
@@ -4216,11 +4240,6 @@
             { name: "Doddanekundi, Marathahalli Outer Ring Road", city: "Bengaluru", state: "Karnataka", pincode: "560037" },
             { name: "Dasarahalli, Tumkur Road", city: "Bengaluru", state: "Karnataka", pincode: "560057" },
             { name: "Devanahalli, Near Kempegowda Airport", city: "Bengaluru", state: "Karnataka", pincode: "562110" },
-            { name: "Dilsukhnagar Main Road", city: "Hyderabad", state: "Telangana", pincode: "500060" },
-            { name: "Dadar West, Shivaji Park", city: "Mumbai", state: "Maharashtra", pincode: "400028" },
-            { name: "Defence Colony, Flyover Market", city: "New Delhi", state: "Delhi", pincode: "110024" },
-            { name: "Dwarka Sector 10 Metro Station", city: "New Delhi", state: "Delhi", pincode: "110075" },
-            { name: "Daba Gardens, Main Road", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530020" },
 
             // E
             { name: "Electronic City Phase 1, Neeladri Road", city: "Bengaluru", state: "Karnataka", pincode: "560100" },
@@ -4230,16 +4249,10 @@
             { name: "Embassy Manyata Tech Park, Nagavara", city: "Bengaluru", state: "Karnataka", pincode: "560045" },
             { name: "Embassy TechVillage, Outer Ring Road", city: "Bengaluru", state: "Karnataka", pincode: "560103" },
             { name: "EPIP Zone, Whitefield", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
-            { name: "Egmore, Montieth Road", city: "Chennai", state: "Tamil Nadu", pincode: "600008" },
-            { name: "Ernakulam South, MG Road", city: "Kochi", state: "Kerala", pincode: "682016" },
-            { name: "ECIL Cross Roads, Moula Ali", city: "Hyderabad", state: "Telangana", pincode: "500062" },
 
             // F
             { name: "Frazer Town (Pulikeshi Nagar), Mosque Road", city: "Bengaluru", state: "Karnataka", pincode: "560005" },
             { name: "Forum South Mall, Konanakunte Cross", city: "Bengaluru", state: "Karnataka", pincode: "560062" },
-            { name: "Film Nagar, Jubilee Hills", city: "Hyderabad", state: "Telangana", pincode: "500096" },
-            { name: "FC Road, Shivajinagar", city: "Pune", state: "Maharashtra", pincode: "411004" },
-            { name: "Fort, Horniman Circle", city: "Mumbai", state: "Maharashtra", pincode: "400001" },
 
             // G
             { name: "Gandhi Nagar, Subhash Nagar", city: "Bengaluru", state: "Karnataka", pincode: "560009" },
@@ -4249,12 +4262,6 @@
             { name: "Green Glen Layout, Bellandur", city: "Bengaluru", state: "Karnataka", pincode: "560103" },
             { name: "Garudacharpalya, Mahadevapura", city: "Bengaluru", state: "Karnataka", pincode: "560048" },
             { name: "Gunjur Main Road, Varthur", city: "Bengaluru", state: "Karnataka", pincode: "560087" },
-            { name: "Gachibowli, Financial District Road", city: "Hyderabad", state: "Telangana", pincode: "500032" },
-            { name: "Guindy Industrial Estate", city: "Chennai", state: "Tamil Nadu", pincode: "600032" },
-            { name: "Ghatkopar East, Tilak Road", city: "Mumbai", state: "Maharashtra", pincode: "400077" },
-            { name: "Greater Kailash 1, M Block Market", city: "New Delhi", state: "Delhi", pincode: "110048" },
-            { name: "Guntur Main Road, Arundelpet", city: "Guntur", state: "Andhra Pradesh", pincode: "522002" },
-            { name: "Gajuwaka Main Road", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530026" },
 
             // H
             { name: "HSR Layout Sector 1, 27th Main", city: "Bengaluru", state: "Karnataka", pincode: "560102" },
@@ -4273,11 +4280,6 @@
             { name: "Hulimavu, Bannerghatta Road", city: "Bengaluru", state: "Karnataka", pincode: "560076" },
             { name: "Hongasandra, Begur Road", city: "Bengaluru", state: "Karnataka", pincode: "560068" },
             { name: "Hoskote Old Town", city: "Bengaluru", state: "Karnataka", pincode: "562114" },
-            { name: "Hitec City, Madhapur", city: "Hyderabad", state: "Telangana", pincode: "500081" },
-            { name: "Hauz Khas, Aurobindo Marg", city: "New Delhi", state: "Delhi", pincode: "110016" },
-            { name: "Hinjewadi Phase 1, Rajiv Gandhi Infotech Park", city: "Pune", state: "Maharashtra", pincode: "411057" },
-            { name: "Hadapsar, Magarpatta City", city: "Pune", state: "Maharashtra", pincode: "411028" },
-            { name: "Himayatnagar Main Road", city: "Hyderabad", state: "Telangana", pincode: "500029" },
 
             // I
             { name: "Indiranagar 100 Feet Road, 12th Main Junction", city: "Bengaluru", state: "Karnataka", pincode: "560038" },
@@ -4288,8 +4290,6 @@
             { name: "ISRO Layout, Kumaraswamy Layout", city: "Bengaluru", state: "Karnataka", pincode: "560078" },
             { name: "Iblur Junction, Sarjapur Outer Ring Road", city: "Bengaluru", state: "Karnataka", pincode: "560102" },
             { name: "Immadihalli Main Road, Whitefield", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
-            { name: "Indira Nagar 1st Cross, Adyar", city: "Chennai", state: "Tamil Nadu", pincode: "600020" },
-            { name: "INA Colony, Sri Aurobindo Marg", city: "New Delhi", state: "Delhi", pincode: "110023" },
 
             // J
             { name: "Jayanagar 4th Block, Complex Road", city: "Bengaluru", state: "Karnataka", pincode: "560011" },
@@ -4302,10 +4302,6 @@
             { name: "Jeevan Bhima Nagar Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560075" },
             { name: "Jalahalli West, Air Force Station Road", city: "Bengaluru", state: "Karnataka", pincode: "560015" },
             { name: "Jakkur Main Road, Bellary Road", city: "Bengaluru", state: "Karnataka", pincode: "560064" },
-            { name: "Jubilee Hills Road No 36", city: "Hyderabad", state: "Telangana", pincode: "500033" },
-            { name: "Juhu Tara Road, Near Beach", city: "Mumbai", state: "Maharashtra", pincode: "400049" },
-            { name: "Janakpuri District Centre", city: "New Delhi", state: "Delhi", pincode: "110058" },
-            { name: "Jagadamba Junction, Main Road", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530002" },
 
             // K
             { name: "Koramangala 4th Block, 80 Feet Road", city: "Bengaluru", state: "Karnataka", pincode: "560034" },
@@ -4325,11 +4321,6 @@
             { name: "Konanakunte Cross, Kanakapura Road", city: "Bengaluru", state: "Karnataka", pincode: "560062" },
             { name: "Kaggadasapura Main Road, CV Raman Nagar", city: "Bengaluru", state: "Karnataka", pincode: "560093" },
             { name: "Kudlu Gate, Hosur Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560068" },
-            { name: "Kondapur Main Road, Near Botanical Garden", city: "Hyderabad", state: "Telangana", pincode: "500084" },
-            { name: "Kukatpally Housing Board (KPHB)", city: "Hyderabad", state: "Telangana", pincode: "500072" },
-            { name: "Kilpauk Garden Road", city: "Chennai", state: "Tamil Nadu", pincode: "600010" },
-            { name: "Kothrud, Paud Road", city: "Pune", state: "Maharashtra", pincode: "411038" },
-            { name: "Karol Bagh, Arya Samaj Road", city: "New Delhi", state: "Delhi", pincode: "110005" },
 
             // L
             { name: "Lalbagh Road, Mavalli", city: "Bengaluru", state: "Karnataka", pincode: "560027" },
@@ -4337,10 +4328,6 @@
             { name: "Lingarajapuram, Hennur Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560084" },
             { name: "Langford Town, Richmond Town", city: "Bengaluru", state: "Karnataka", pincode: "560025" },
             { name: "Laggere, Outer Ring Road", city: "Bengaluru", state: "Karnataka", pincode: "560058" },
-            { name: "LB Nagar Ring Road", city: "Hyderabad", state: "Telangana", pincode: "500074" },
-            { name: "Lokhandwala Complex, Andheri West", city: "Mumbai", state: "Maharashtra", pincode: "400053" },
-            { name: "Lajpat Nagar Central Market", city: "New Delhi", state: "Delhi", pincode: "110024" },
-            { name: "Lower Parel, Phoenix Mills Compound", city: "Mumbai", state: "Maharashtra", pincode: "400013" },
 
             // M
             { name: "Malleshwaram 8th Cross, Sampige Road", city: "Bengaluru", state: "Karnataka", pincode: "560003" },
@@ -4354,14 +4341,6 @@
             { name: "Murugeshpalya, Wind Tunnel Road", city: "Bengaluru", state: "Karnataka", pincode: "560017" },
             { name: "Munnekollal, Near Kundalahalli Gate", city: "Bengaluru", state: "Karnataka", pincode: "560037" },
             { name: "Mysore Road, Satellite Bus Station", city: "Bengaluru", state: "Karnataka", pincode: "560026" },
-            { name: "Madhapur, 100 Feet Road", city: "Hyderabad", state: "Telangana", pincode: "500081" },
-            { name: "Miyapur Metro Station Road", city: "Hyderabad", state: "Telangana", pincode: "500049" },
-            { name: "Mehdipatnam Main Road", city: "Hyderabad", state: "Telangana", pincode: "500028" },
-            { name: "Mylapore, Luz Church Road", city: "Chennai", state: "Tamil Nadu", pincode: "600004" },
-            { name: "Malabar Hill, Walkeshwar Road", city: "Mumbai", state: "Maharashtra", pincode: "400006" },
-            { name: "Marine Drive, Nariman Point", city: "Mumbai", state: "Maharashtra", pincode: "400020" },
-            { name: "Magarpatta City, Hadapsar", city: "Pune", state: "Maharashtra", pincode: "411028" },
-            { name: "MVP Colony Sector 1", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530017" },
 
             // N
             { name: "Nagavara Outer Ring Road, Near Hebbal", city: "Bengaluru", state: "Karnataka", pincode: "560045" },
@@ -4371,11 +4350,6 @@
             { name: "Nallurhalli, Whitefield Borewell Road", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
             { name: "Neelasandra, Anepalya", city: "Bengaluru", state: "Karnataka", pincode: "560047" },
             { name: "Nagasandra, Tumkur Road", city: "Bengaluru", state: "Karnataka", pincode: "560073" },
-            { name: "Nanakramguda, Financial District", city: "Hyderabad", state: "Telangana", pincode: "500032" },
-            { name: "Nizampet Village Road", city: "Hyderabad", state: "Telangana", pincode: "500090" },
-            { name: "Nungambakkam High Road", city: "Chennai", state: "Tamil Nadu", pincode: "600034" },
-            { name: "Navi Mumbai, Sector 17 Vashi", city: "Navi Mumbai", state: "Maharashtra", pincode: "400703" },
-            { name: "Nehru Place Commercial Complex", city: "New Delhi", state: "Delhi", pincode: "110019" },
 
             // O
             { name: "Old Airport Road, Kodihalli", city: "Bengaluru", state: "Karnataka", pincode: "560008" },
@@ -4383,8 +4357,6 @@
             { name: "Outer Ring Road, Bellandur Junction", city: "Bengaluru", state: "Karnataka", pincode: "560103" },
             { name: "OMBR Layout, Banaswadi", city: "Bengaluru", state: "Karnataka", pincode: "560043" },
             { name: "Okalipuram, Near Majestic", city: "Bengaluru", state: "Karnataka", pincode: "560021" },
-            { name: "OMR Road, Thoraipakkam", city: "Chennai", state: "Tamil Nadu", pincode: "600097" },
-            { name: "Oshiwara, New Link Road", city: "Mumbai", state: "Maharashtra", pincode: "400102" },
 
             // P
             { name: "Padmanabhanagar, 15th Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560070" },
@@ -4393,17 +4365,9 @@
             { name: "Panathur Main Road, Outer Ring Road", city: "Bengaluru", state: "Karnataka", pincode: "560087" },
             { name: "Pulikeshi Nagar (Frazer Town)", city: "Bengaluru", state: "Karnataka", pincode: "560005" },
             { name: "Pattandur Agrahara, Whitefield", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
-            { name: "Powai Hiranandani Gardens", city: "Mumbai", state: "Maharashtra", pincode: "400076" },
-            { name: "Parel, Dr Babasaheb Ambedkar Road", city: "Mumbai", state: "Maharashtra", pincode: "400012" },
-            { name: "Panjagutta Main Road", city: "Hyderabad", state: "Telangana", pincode: "500082" },
-            { name: "Porur, Arcot Road", city: "Chennai", state: "Tamil Nadu", pincode: "600116" },
-            { name: "Pimple Saudagar, Kunal Icon Road", city: "Pune", state: "Maharashtra", pincode: "411027" },
-            { name: "Pitampura, Netaji Subhash Place", city: "New Delhi", state: "Delhi", pincode: "110034" },
 
             // Q
             { name: "Queen's Road, Tasker Town", city: "Bengaluru", state: "Karnataka", pincode: "560052" },
-            { name: "Qutub Institutional Area", city: "New Delhi", state: "Delhi", pincode: "110016" },
-            { name: "Quthbullapur Main Road", city: "Hyderabad", state: "Telangana", pincode: "500055" },
 
             // R
             { name: "Rajajinagar 1st Block, Dr Rajkumar Road", city: "Bengaluru", state: "Karnataka", pincode: "560010" },
@@ -4414,10 +4378,6 @@
             { name: "Ramamurthy Nagar Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560016" },
             { name: "Residency Road, Ashok Nagar", city: "Bengaluru", state: "Karnataka", pincode: "560025" },
             { name: "Rajarajeshwari Nagar (RR Nagar)", city: "Bengaluru", state: "Karnataka", pincode: "560098" },
-            { name: "Rajendra Nagar Main Road", city: "Hyderabad", state: "Telangana", pincode: "500030" },
-            { name: "Royapettah High Road", city: "Chennai", state: "Tamil Nadu", pincode: "600014" },
-            { name: "Rohini Sector 7, Outer Ring Road", city: "New Delhi", state: "Delhi", pincode: "110085" },
-            { name: "RTC Cross Roads", city: "Hyderabad", state: "Telangana", pincode: "500020" },
 
             // S
             { name: "Sarjapur Road, Carmelaram Post", city: "Bengaluru", state: "Karnataka", pincode: "560035" },
@@ -4430,15 +4390,6 @@
             { name: "Subramanyapura, Uttarahalli Road", city: "Bengaluru", state: "Karnataka", pincode: "560061" },
             { name: "Singasandra, Hosur Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560068" },
             { name: "Sunkadakatte, Magadi Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560091" },
-            { name: "Somajiguda, Raj Bhavan Road", city: "Hyderabad", state: "Telangana", pincode: "500082" },
-            { name: "Sanath Nagar Main Road", city: "Hyderabad", state: "Telangana", pincode: "500018" },
-            { name: "Secunderabad Station Road", city: "Secunderabad", state: "Telangana", pincode: "500003" },
-            { name: "T Nagar (Thyagaraya Nagar), Usman Road", city: "Chennai", state: "Tamil Nadu", pincode: "600017" },
-            { name: "Santacruz West, SV Road", city: "Mumbai", state: "Maharashtra", pincode: "400054" },
-            { name: "Saket District Centre, Press Enclave Marg", city: "New Delhi", state: "Delhi", pincode: "110017" },
-            { name: "Shivaji Nagar, FC Road", city: "Pune", state: "Maharashtra", pincode: "411005" },
-            { name: "Suryaraopeta Main Road", city: "Vijayawada", state: "Andhra Pradesh", pincode: "520002" },
-            { name: "Seethammadhara North Extension", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530013" },
 
             // T
             { name: "Thanisandra Main Road, Manyata Backgate", city: "Bengaluru", state: "Karnataka", pincode: "560077" },
@@ -4447,15 +4398,11 @@
             { name: "Tavarekere Main Road, BTM 1st Stage", city: "Bengaluru", state: "Karnataka", pincode: "560029" },
             { name: "T Dasarahalli, Tumkur Road", city: "Bengaluru", state: "Karnataka", pincode: "560057" },
             { name: "Thubarahalli, Varthur Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
-            { name: "Tambaram West, GST Road", city: "Chennai", state: "Tamil Nadu", pincode: "600045" },
-            { name: "Thane West, Ghodbunder Road", city: "Thane", state: "Maharashtra", pincode: "400601" },
-            { name: "Tarnaka Cross Roads", city: "Hyderabad", state: "Telangana", pincode: "500017" },
 
             // U
             { name: "Ulsoor Lake Road, Sivanchetti Gardens", city: "Bengaluru", state: "Karnataka", pincode: "560008" },
             { name: "Uttarahalli Main Road, Channasandra", city: "Bengaluru", state: "Karnataka", pincode: "560061" },
             { name: "UB City, Vittal Mallya Road", city: "Bengaluru", state: "Karnataka", pincode: "560001" },
-            { name: "Uppal Ring Road", city: "Hyderabad", state: "Telangana", pincode: "500039" },
 
             // V
             { name: "Vijayanagar 1st Stage, RPC Layout", city: "Bengaluru", state: "Karnataka", pincode: "560040" },
@@ -4465,29 +4412,18 @@
             { name: "Victoria Layout, Richmond Town", city: "Bengaluru", state: "Karnataka", pincode: "560047" },
             { name: "Viveknagar Main Road", city: "Bengaluru", state: "Karnataka", pincode: "560047" },
             { name: "Vignana Nagar, Malleshpalya", city: "Bengaluru", state: "Karnataka", pincode: "560075" },
-            { name: "Viman Nagar, Central Avenue", city: "Pune", state: "Maharashtra", pincode: "411014" },
-            { name: "Vashi Sector 17, Palm Beach Road", city: "Navi Mumbai", state: "Maharashtra", pincode: "4000703" },
-            { name: "Vadapalani 100 Feet Road", city: "Chennai", state: "Tamil Nadu", pincode: "600026" },
-            { name: "Velachery Main Road, Vijaya Nagar", city: "Chennai", state: "Tamil Nadu", pincode: "600042" },
-            { name: "Vijayawada Benz Circle, MG Road", city: "Vijayawada", state: "Andhra Pradesh", pincode: "520010" },
-            { name: "Visakhapatnam MVP Colony, Sector 3", city: "Visakhapatnam", state: "Andhra Pradesh", pincode: "530017" },
-            { name: "Vasant Kunj Sector B, Pocket 1", city: "New Delhi", state: "Delhi", pincode: "110070" },
-            { name: "Vanasthalipuram Main Road", city: "Hyderabad", state: "Telangana", pincode: "500070" },
 
             // W
             { name: "Whitefield Main Road, Hope Farm Junction", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
             { name: "Whitefield ITPL Road, Pattandur Agrahara", city: "Bengaluru", state: "Karnataka", pincode: "560066" },
             { name: "Wilson Garden 10th Cross, Hosur Road", city: "Bengaluru", state: "Karnataka", pincode: "560027" },
             { name: "Wind Tunnel Road, Murugeshpalya", city: "Bengaluru", state: "Karnataka", pincode: "560017" },
-            { name: "Worli Sea Face, Khan Abdul Ghaffar Khan Road", city: "Mumbai", state: "Maharashtra", pincode: "400018" },
-            { name: "Wakad, Datta Mandir Road", city: "Pune", state: "Maharashtra", pincode: "411057" },
 
             // Y
             { name: "Yelahanka New Town, 4th Phase", city: "Bengaluru", state: "Karnataka", pincode: "560064" },
             { name: "Yelahanka Old Town, BB Road", city: "Bengaluru", state: "Karnataka", pincode: "560064" },
             { name: "Yeshwanthpur Industrial Area, Tumkur Road", city: "Bengaluru", state: "Karnataka", pincode: "560022" },
             { name: "Yemalur Main Road, Off Old Airport Road", city: "Bengaluru", state: "Karnataka", pincode: "560037" },
-            { name: "Yousufguda Main Road", city: "Hyderabad", state: "Telangana", pincode: "500045" },
 
             // Z
             { name: "Zoo Road, Bannerghatta National Park Road", city: "Bengaluru", state: "Karnataka", pincode: "560083" },
@@ -4497,28 +4433,14 @@
         function smartSetStateSelect(selectEl, stateName) {
             if (!selectEl || !stateName) return;
             const target = stateName.trim().toLowerCase();
-            let found = false;
             for (let i = 0; i < selectEl.options.length; i++) {
                 const opt = selectEl.options[i];
                 const optVal = opt.value.toLowerCase();
                 const optText = opt.text.toLowerCase();
                 if (optVal === target || optText === target || target.includes(optVal) || optVal.includes(target)) {
                     selectEl.selectedIndex = i;
-                    found = true;
                     break;
                 }
-            }
-            if (!found) {
-                const newOpt = document.createElement("option");
-                newOpt.value = stateName.trim();
-                newOpt.textContent = stateName.trim();
-                const otherOpt = Array.from(selectEl.options).find(o => o.value.toLowerCase() === "other");
-                if (otherOpt) {
-                    selectEl.insertBefore(newOpt, otherOpt);
-                } else {
-                    selectEl.appendChild(newOpt);
-                }
-                newOpt.selected = true;
             }
         }
 
@@ -4592,6 +4514,15 @@
 
                         if (!addressText && !cityText) {
                             throw new Error("Could not determine exact address from GPS coordinates");
+                        }
+
+                        if (!isBangaloreLocation({ city: cityText, state: stateText, pincode: pincodeText })) {
+                            if (typeof showToast === 'function') {
+                                showToast(`⚠️ Detected ${cityText || stateText || 'location'} is outside Bangalore. We deliver only in Bangalore.`);
+                            } else {
+                                alert('We currently deliver only in Bangalore (Bengaluru).');
+                            }
+                            return;
                         }
 
                         if (targetElements.addressInput) targetElements.addressInput.value = addressText || "My Location";
@@ -4906,9 +4837,11 @@
                                 if (!name) return;
                                 const locality = p.locality || p.district || p.suburb || "";
                                 const fullName = locality && !name.includes(locality) ? `${name}, ${locality}` : name;
-                                const city = p.city || p.county || p.district || "Bengaluru";
-                                const state = p.state || "Karnataka";
+                                const city = p.city || p.county || p.district || "";
+                                const state = p.state || "";
                                 const pincode = p.postcode || "";
+
+                                if (!isBangaloreLocation({ city, state, pincode })) return;
 
                                 const isDuplicate = currentItems.some(existing => 
                                     existing.name.toLowerCase() === fullName.toLowerCase() ||
@@ -4918,8 +4851,8 @@
                                 if (!isDuplicate) {
                                     liveItems.push({
                                         name: fullName,
-                                        city: city,
-                                        state: state,
+                                        city: "Bengaluru",
+                                        state: "Karnataka",
                                         pincode: pincode,
                                         isLive: true
                                     });
@@ -5018,6 +4951,7 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
+            fetchPaymentMaintenanceStatus();
             fetchDeliverySettings();
             setupDeliveryLocationListeners();
             renderCheckoutPage();

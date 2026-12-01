@@ -1,6 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const Order = require('../models/Order');
+const {
+  sendOrderStatusUpdateNotification,
+  sendOrderDeliveredNotification,
+  sendOrderCancelledNotification
+} = require('../utils/notificationService');
 
 // Middleware to verify Shiprocket API key if configured
 const verifyApiKey = (req, res, next) => {
@@ -171,11 +176,22 @@ router.post('/webhook', async (req, res) => {
         mappedStatus = 'Cancelled';
       }
 
-      await Order.findByIdAndUpdate(orderId, {
-        status: mappedStatus,
-        transactionId: awbCode ? `AWB: ${awbCode}` : undefined
-      });
+      const updateFields = { status: mappedStatus };
+      if (awbCode) updateFields.transactionId = `AWB: ${awbCode}`;
+      if (mappedStatus === 'Delivered') updateFields.isDelivered = true;
+
+      const updatedOrder = await Order.findByIdAndUpdate(orderId, updateFields, { new: true });
       console.log(`[Shiprocket Webhook] Updated order ${orderId} to status: ${mappedStatus}`);
+
+      if (updatedOrder) {
+        if (mappedStatus === 'Delivered') {
+          sendOrderDeliveredNotification({ order: updatedOrder }).catch(() => {});
+        } else if (mappedStatus === 'Cancelled') {
+          sendOrderCancelledNotification({ order: updatedOrder, reason: 'Cancelled via courier tracking update' }).catch(() => {});
+        } else {
+          sendOrderStatusUpdateNotification({ order: updatedOrder, newStatus: mappedStatus }).catch(() => {});
+        }
+      }
     }
 
     res.status(200).json({ success: true, message: 'Webhook processed successfully' });

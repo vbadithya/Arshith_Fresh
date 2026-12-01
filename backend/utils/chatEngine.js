@@ -838,7 +838,7 @@ async function processUserMessage(userMessage, context = {}, cart = []) {
 
   if (/^orders? & delivery$|^orders? and delivery$/i.test(lower)) {
     return {
-      reply: `📦 **Orders & Delivery Information:**\n• **Delivery Timeline:** Orders are dispatched within 24-48 hours and arrive in **3 to 5 business days** across India.\n• **FREE Shipping:** Automatically applied on all orders of **₹1,000** or more!\n• **Live Tracking:** Real-time SMS & WhatsApp updates are sent as soon as your parcel is shipped.\n• **Locations:** We ship pan-India to all serviceable pincodes.`,
+      reply: `📦 **Orders & Delivery Information (Bangalore Only):**\n• **Delivery Timeline:** Orders are dispatched within 24-48 hours and arrive in **1 to 2 business days** in Bangalore.\n• **FREE Shipping:** Automatically applied on all orders of **₹2,000** or more (₹50 flat local delivery below ₹2,000)!\n• **Live Tracking:** Real-time SMS & WhatsApp updates are sent as soon as your parcel is shipped.\n• **Locations:** Currently delivering exclusively in Bangalore (Bengaluru, PIN 560xxx).`,
       category: 'ORDERS_DELIVERY',
       chips: ['How do I check my order status?', 'How long does delivery take?', 'Do you deliver to my location?', 'Where can I find my order ID?'],
       products: [],
@@ -891,11 +891,11 @@ async function processUserMessage(userMessage, context = {}, cart = []) {
 
   if (/^offers? & discounts?$|^offers? and discounts?$/i.test(lower)) {
     return {
-      reply: `🎉 **Current Exclusive Offers & Discounts:**\n• **10% OFF Welcome Coupon:** Use code **WELCOME10** or **SAVE10** at checkout for flat 10% off your order!\n• **FREE Shipping:** Automatically applied on every cart with subtotal of ₹1,000 or more.\n• **Bulk Discounts:** Custom pricing and special discounts available for wholesale, festive, or bulk orders.`,
+      reply: `🎉 **Current Exclusive Offers & Discounts:**\n• **10% OFF Coupon:** Use code **SUPER079** at checkout for 10% off on orders above ₹2,000!\n• **FREE Shipping:** Automatically applied on every Bangalore order with subtotal of ₹2,000 or more.`,
       category: 'OFFERS',
       chips: ['How do I apply a coupon?', 'Are discounts available for bulk purchases?', 'How do I check the final price after discounts?', 'Shop Products'],
       products: [],
-      quickActions: [{ label: 'Shop with WELCOME10', action: 'url', value: '/pages/collections.html' }],
+      quickActions: [{ label: 'Shop with SUPER079', action: 'url', value: '/pages/collections.html' }],
       matchedFaq: 'Are there any current offers?',
       confidence: 1.0,
       context: { ...context, lastIntent: 'OFFERS' }
@@ -1001,7 +1001,7 @@ async function processUserMessage(userMessage, context = {}, cart = []) {
   // 2.6 Explicit Delivery Timeline & Location Tracking Handler (Comprehensive matching with typo tolerance)
   if (isDeliveryTimelineInquiry(text)) {
     return {
-      reply: `📍 **Standard delivery timeline:**\n\n📦 **Processing & Dispatch:**\n• 24 to 48 hours (we pack freshly in tamper evident containers).\n\n🚚 **Delivery Timelines:**\n• **South India (Karnataka, AP, Telangana, TN, Kerala):** 2 to 3 business days.\n• **Rest of India:** 3 to 5 business days.\n\n*Deliveries to remote pin codes may take up to 6–7 business days. You will receive live courier tracking updates throughout.*\n\n✅ **We deliver to 100% of Indian PIN codes!** Tap **"Check My Location"** or **"Track Order"** to view your exact delivery estimate.`,
+      reply: `📍 **Standard delivery timeline (Bangalore Only):**\n\n📦 **Processing & Dispatch:**\n• 24 to 48 hours (we pack freshly in tamper evident containers).\n\n🚚 **Delivery Timeline:**\n• **Bangalore (Bengaluru, PIN 560xxx):** 1 to 2 business days (₹50 | FREE above ₹2,000).\n\n*You will receive live courier tracking updates throughout.*\n\n✅ **We currently deliver exclusively in Bangalore (Bengaluru)!** Tap **"Check My Location"** or **"Track Order"** to view your delivery estimate.`,
       category: 'ORDERS_DELIVERY',
       chips: ['Are there any current offers?', 'Which payment methods are supported?', 'What products do you sell?'],
       products: [],
@@ -1085,7 +1085,7 @@ async function processUserMessage(userMessage, context = {}, cart = []) {
             return `• **${p.name}** — **₹${p.price}**${unitStr}${mrpStr}`;
           }).join('\n');
 
-          const freeShipTip = `\n\n💡 *Tip: Add items totaling ₹1,000 or more to get **FREE Delivery** across India! Use coupon **WELCOME10** for 10% off.*`;
+          const freeShipTip = `\n\n💡 *Tip: Add items totaling ₹2,000 or more to get **FREE Delivery** in Bangalore! Use coupon **SUPER079** for 10% off.*`;
           const reply = `${headerText}\n\n${featuredBullets}${freeShipTip}`;
 
           return {

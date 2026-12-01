@@ -1,24 +1,25 @@
 const express = require('express');
 const router = express.Router();
 const DeliverySettings = require('../models/DeliverySettings');
+const { validateBangaloreDelivery } = require('../utils/bangaloreLocation');
 
 const DEFAULT_SETTINGS = {
   key: 'default',
   isFreeShippingForAll: false,
   freeShippingThreshold: 2000,
   bangaloreCharge: 50,
-  southIndiaTier1Charge: 145,
+  southIndiaTier1Charge: 50,
   southIndiaTier2Threshold: 1000,
-  southIndiaTier2Charge: 100,
-  restOfIndiaCharge: 150,
-  southIndiaStates: ['Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana', 'Kerala'],
+  southIndiaTier2Charge: 50,
+  restOfIndiaCharge: 50,
+  southIndiaStates: ['Karnataka'],
   bangalorePincodes: ['560'],
   standardCharge: 50,
-  enableMidTier: true,
+  enableMidTier: false,
   midTierThreshold: 1000,
-  midTierCharge: 100,
-  estimatedDeliveryDays: '3 to 5 business days',
-  bannerMessage: 'FREE Delivery on all orders above ₹2,000'
+  midTierCharge: 50,
+  estimatedDeliveryDays: '1 to 2 business days',
+  bannerMessage: 'FREE Delivery in Bangalore on all orders above ₹2,000 | Bangalore ₹50'
 };
 
 // Helper to get or create settings
@@ -30,66 +31,51 @@ async function getOrCreateDeliverySettings() {
   return settings;
 }
 
-// Helper to calculate delivery fee based on subtotal and customer location
+// Helper to calculate delivery fee based on subtotal and customer location (Bangalore only)
 function calculateDeliveryFee(subtotal, location = {}, settings) {
   if (!subtotal || subtotal <= 0) {
-    return { charge: 0, region: 'None', reason: 'Zero cart subtotal' };
-  }
-  
-  if (settings.isFreeShippingForAll) {
-    return { charge: 0, region: 'Free for All', reason: '100% Free delivery active storewide' };
+    return { charge: 0, region: 'None', isServiceable: true, reason: 'Zero cart subtotal' };
   }
 
-  const freeThreshold = Number(settings.freeShippingThreshold !== undefined ? settings.freeShippingThreshold : 2000);
-  if (subtotal >= freeThreshold) {
-    return { 
-      charge: 0, 
-      region: 'All India', 
-      reason: `Order of ₹${subtotal.toLocaleString('en-IN')} qualifies for FREE Delivery (above ₹${freeThreshold.toLocaleString('en-IN')})` 
-    };
-  }
+  const hasLocationInput = Boolean(
+    (location.city && String(location.city).trim()) ||
+    (location.state && String(location.state).trim()) ||
+    (location.pincode || location.pinCode || location.postalCode)
+  );
 
-  const city = String(location.city || '').trim().toLowerCase();
-  const state = String(location.state || '').trim().toLowerCase();
-  const pincode = String(location.pincode || location.pinCode || location.postalCode || '').trim();
-
-  // 1. Check Bangalore
-  const isBangaloreCity = city.includes('bangalore') || city.includes('bengaluru');
-  const bangalorePincodes = Array.isArray(settings.bangalorePincodes) ? settings.bangalorePincodes : ['560'];
-  const isBangalorePincode = bangalorePincodes.some(prefix => prefix && pincode.startsWith(prefix));
-  if (isBangaloreCity || isBangalorePincode) {
-    const charge = Number(settings.bangaloreCharge !== undefined ? settings.bangaloreCharge : 50);
-    return { charge, region: 'Bangalore', reason: `Flat ₹${charge} delivery fee for Bangalore` };
-  }
-
-  // 2. Check South India (Tamil Nadu, Andhra Pradesh, Telangana, Karnataka outside Bangalore, Kerala)
-  const southStates = (Array.isArray(settings.southIndiaStates) ? settings.southIndiaStates : ['Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana', 'Kerala'])
-    .map(s => String(s).trim().toLowerCase());
-  const isSouthIndia = southStates.some(s => s && (state.includes(s) || s.includes(state))) ||
-    city.includes('chennai') || city.includes('hyderabad') || city.includes('mysore') || city.includes('kochi') || city.includes('visakhapatnam') || city.includes('vijayawada');
-
-  if (isSouthIndia) {
-    const tier2Threshold = Number(settings.southIndiaTier2Threshold !== undefined ? settings.southIndiaTier2Threshold : 1000);
-    if (subtotal >= tier2Threshold) {
-      const charge = Number(settings.southIndiaTier2Charge !== undefined ? settings.southIndiaTier2Charge : 100);
-      return { 
-        charge, 
-        region: 'South India', 
-        reason: `₹${charge} delivery fee for South India orders (₹${tier2Threshold} - ₹${freeThreshold - 1})` 
-      };
-    } else {
-      const charge = Number(settings.southIndiaTier1Charge !== undefined ? settings.southIndiaTier1Charge : 145);
-      return { 
-        charge, 
-        region: 'South India', 
-        reason: `₹${charge} delivery fee for South India orders (under ₹${tier2Threshold})` 
+  if (hasLocationInput) {
+    const locCheck = validateBangaloreDelivery(location);
+    if (!locCheck.valid) {
+      return {
+        charge: 0,
+        region: 'Unavailable',
+        isServiceable: false,
+        reason: locCheck.message
       };
     }
   }
 
-  // 3. Rest of India
-  const charge = Number(settings.restOfIndiaCharge !== undefined ? settings.restOfIndiaCharge : 150);
-  return { charge, region: 'Rest of India', reason: `Flat ₹${charge} delivery fee for Rest of India` };
+  if (settings.isFreeShippingForAll) {
+    return { charge: 0, region: 'Bangalore', isServiceable: true, reason: '100% Free delivery active across Bangalore' };
+  }
+
+  const freeThreshold = Number(settings.freeShippingThreshold !== undefined ? settings.freeShippingThreshold : 2000);
+  if (subtotal >= freeThreshold) {
+    return {
+      charge: 0,
+      region: 'Bangalore',
+      isServiceable: true,
+      reason: `Order of ₹${subtotal.toLocaleString('en-IN')} qualifies for FREE Delivery in Bangalore (above ₹${freeThreshold.toLocaleString('en-IN')})`
+    };
+  }
+
+  const charge = Number(settings.bangaloreCharge !== undefined ? settings.bangaloreCharge : 50);
+  return {
+    charge,
+    region: 'Bangalore',
+    isServiceable: true,
+    reason: `Flat ₹${charge} delivery fee for Bangalore`
+  };
 }
 
 // @route   GET /api/settings/delivery
@@ -239,6 +225,7 @@ router.get('/calculate', async (req, res) => {
       subtotal,
       deliveryCharge: result.charge,
       region: result.region,
+      isServiceable: result.isServiceable !== false,
       reason: result.reason,
       total: subtotal + result.charge,
       isFree: result.charge === 0,

@@ -341,7 +341,7 @@ const FAQ_DATA = [
   {
     category: 'ORDERS_DELIVERY',
     question: 'How long does delivery take?',
-    answer: "Standard delivery timeline:\n• **Processing & Dispatch**: 24 to 48 hours (we pack freshly in tamper evident containers).\n• **South India (Karnataka, AP, Telangana, TN, Kerala)**: 2 to 3 business days.\n• **Rest of India**: 3 to 5 business days.\nDeliveries to remote pin codes may take up to 6–7 business days. You will receive live courier tracking updates throughout.",
+    answer: "Standard delivery timeline (Bangalore Only):\n• **Processing & Dispatch**: 24 to 48 hours (we pack freshly in tamper evident containers).\n• **Bangalore (Bengaluru, PIN 560xxx)**: 1 to 2 business days.\nYou will receive live courier tracking updates throughout.",
     keywords: ['how long does delivery take', 'delivery time', 'delivery timeline', 'standard delivery timeline', 'when will i receive', 'shipping duration', 'delivery days', 'location tracking'],
     followUps: ['Do you deliver to my location?', 'Why is my order delayed?'],
     quickActions: [
@@ -353,7 +353,7 @@ const FAQ_DATA = [
   {
     category: 'ORDERS_DELIVERY',
     question: 'Do you deliver to my location?',
-    answer: "Yes! We deliver across 100% of Indian pin codes (covering all 28 states and Union Territories).\n\nStandard delivery timeline:\n• **Processing & Dispatch**: 24 to 48 hours (we pack freshly in tamper evident containers).\n• **South India (Karnataka, AP, Telangana, TN, Kerala)**: 2 to 3 business days.\n• **Rest of India**: 3 to 5 business days.\nDeliveries to remote pin codes may take up to 6–7 business days. You will receive live courier tracking updates throughout.",
+    answer: "We currently deliver orders exclusively across **Bangalore (Bengaluru), Karnataka** (PIN codes 560xxx).\n\nStandard delivery timeline:\n• **Processing & Dispatch**: 24 to 48 hours (we pack freshly in tamper evident containers).\n• **Bangalore Delivery**: 1 to 2 business days (₹50 flat fee | FREE above ₹2,000).\nYou will receive live courier tracking updates throughout.",
     keywords: ['do you deliver to my location', 'pincode check', 'delivery coverage', 'serviceable pin codes', 'all india delivery', 'deliver to my area', 'location delivery', 'location tracking'],
     followUps: ['How long does delivery take?', 'How do I check delivery availability?'],
     quickActions: [
@@ -580,7 +580,7 @@ const FAQ_DATA = [
   {
     category: 'OFFERS_DISCOUNTS',
     question: 'Are there any current offers?',
-    answer: "Yes! Here are our active offers today:\n• 🏷️ **WELCOME10**: 10% OFF on your first purchase!\n• 🚚 **FREE Shipping**: Automatically applied to all orders above ₹1,000 across India.\n• 📦 **Volume Tier Coupons**:\n  - **SAVE10**: 10% OFF on orders above ₹1,000\n  - **SAVE15**: 15% OFF on orders above ₹3,000\n  - **SAVE20**: 20% OFF on orders above ₹5,000\n  - **SAVE50**: 50% VIP Bulk Discount on orders above ₹10,000!",
+    answer: "Yes! Here are our active offers today:\n• 🏷️ **SUPER079**: 10% OFF on orders above ₹2,000!\n• 🚚 **FREE Delivery**: Automatically applied to all Bangalore orders of ₹2,000 and above.",
     keywords: ['current offers', 'active discounts', 'promo codes', 'deals today', 'coupons available', 'sale'],
     followUps: ['How do I apply a coupon?', 'Why is my coupon not working?'],
     quickActions: [
@@ -591,7 +591,7 @@ const FAQ_DATA = [
   {
     category: 'OFFERS_DISCOUNTS',
     question: 'How do I apply a coupon?',
-    answer: "Applying a coupon is easy:\n1. Proceed to the [Checkout page](/pages/checkout.html).\n2. Locate the **'Apply Discount Code'** box in the Order Summary.\n3. Type your code (e.g. `WELCOME10` or `SAVE10`) and click **Apply**.\n4. Your discount will be subtracted from the payable total immediately.",
+    answer: "Applying a coupon is easy:\n1. Proceed to the [Checkout page](/pages/checkout.html).\n2. Locate the **'Apply Discount Code'** box in the Order Summary.\n3. Type an active code (e.g. `SUPER079`) and click **Apply**.\n4. Your discount will be subtracted from the payable total immediately.",
     keywords: ['apply coupon', 'how to use coupon code', 'enter promo code', 'use discount code'],
     followUps: ['Why is my coupon not working?', 'Are there any current offers?'],
     order: 64
@@ -599,7 +599,7 @@ const FAQ_DATA = [
   {
     category: 'OFFERS_DISCOUNTS',
     question: 'Why is my coupon not working?',
-    answer: "Coupons may fail if:\n1. **Minimum Order Criteria**: E.g. `SAVE15` requires a minimum cart subtotal of ₹3,000.\n2. **Typo or Whitespace**: Check that the code is typed in ALL CAPS without trailing spaces.\n3. **Already Applied**: Only one discount coupon can be applied per checkout transaction.\nIf you believe a code should work, message our support team on WhatsApp at **+91 9945676029** and we will assist!",
+    answer: "Coupons may fail if:\n1. **Minimum Order Criteria**: E.g. `SUPER079` requires a minimum cart subtotal of ₹2,000.\n2. **Typo or Whitespace**: Check that the code is typed in ALL CAPS without trailing spaces.\n3. **Inactive / Expired**: Only active coupons configured in our store are accepted.\n4. **Already Applied**: Only one discount coupon can be applied per checkout transaction.\nIf you believe a code should work, message our support team on WhatsApp at **+91 9945676029** and we will assist!",
     keywords: ['coupon not working', 'invalid coupon', 'promo code error', 'discount code rejected'],
     followUps: ['Are there any current offers?', 'How do I apply a coupon?'],
     order: 65
@@ -607,7 +607,7 @@ const FAQ_DATA = [
   {
     category: 'OFFERS_DISCOUNTS',
     question: 'How do I check the final price after discounts?',
-    answer: "When you enter a coupon code and tap **Apply** at checkout, the Order Summary immediately updates with a green line showing your exact savings (e.g. *'- ₹350.00 (WELCOME10)'*) and displays the final discounted payable total.",
+    answer: "When you enter a coupon code and tap **Apply** at checkout, the Order Summary immediately updates with a green line showing your exact savings (e.g. *'- ₹250.00 (SUPER079)'*) and displays the final discounted payable total.",
     keywords: ['final price after discounts', 'check discounted price', 'savings breakdown'],
     followUps: ['How do I apply a coupon?', 'Which payment methods are supported?'],
     order: 66
@@ -615,7 +615,7 @@ const FAQ_DATA = [
   {
     category: 'OFFERS_DISCOUNTS',
     question: 'Are discounts available for bulk purchases?',
-    answer: "Yes! We cater to caterers, sweet makers, corporate gifting, and large families:\n• Orders above ₹5,000 get 20% OFF with code **SAVE20**.\n• Orders above ₹10,000 get 50% wholesale pricing with code **SAVE50**.\nFor 15L oil tins, 15kg ghee containers, or custom B2B bulk orders, please contact our wholesale desk directly at **support@arshithfresh.com** or WhatsApp **+91 9945676029**.",
+    answer: "Yes! We cater to caterers, sweet makers, corporate gifting, and large families.\nFor 15L oil tins, 15kg ghee containers, or custom B2B bulk orders, please contact our wholesale desk directly at **support@arshithfresh.com** or WhatsApp **+91 9945676029**.",
     keywords: ['bulk purchases', 'wholesale discount', 'large orders', 'commercial supply', 'b2b orders', 'tin pricing'],
     followUps: ['Can I speak to a human representative?', 'Are there any current offers?'],
     order: 67
@@ -915,7 +915,7 @@ const FAQ_DATA = [
   {
     category: 'ORDERS_DELIVERY',
     question: 'Do you deliver to my city / state across India?',
-    answer: "Yes! We ship across **all states and union territories in India**, covering over 19,000+ pincodes via trusted courier partners (Shiprocket, Bluedart, Delhivery, DTDC):\n• **Southern States** (Karnataka, Andhra Pradesh, Telangana, Tamil Nadu, Kerala): Usually 2-3 business days.\n• **Rest of India** (Maharashtra, Gujarat, Delhi NCR, UP, West Bengal, etc.): 3-5 business days.\n• **Free Shipping**: Automatically unlocked on all orders of ₹1,000 or more!",
+    answer: "We currently deliver orders **exclusively in Bangalore (Bengaluru), Karnataka** (PIN codes 560xxx):\n• **Bangalore Delivery Timeline**: 1 to 2 business days.\n• **Delivery Fee**: ₹50 flat fee on orders under ₹2,000, and **FREE** on all orders of ₹2,000 or more!",
     keywords: [
       'do you deliver to my city', 'delivery locations', 'pin codes', 'ship across india',
       'delhi', 'mumbai', 'bangalore', 'hyderabad', 'chennai', 'pune', 'kolkata',

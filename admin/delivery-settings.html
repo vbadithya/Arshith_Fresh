@@ -652,8 +652,8 @@
       <!-- Top Action Bar -->
       <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; flex-wrap: wrap; gap: 16px;">
         <div>
-          <h1 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Delivery Charges &amp; Regional Shipping Configuration</h1>
-          <p style="font-size: 13.5px; color: #64748b; margin: 0;">Configure regional delivery rates (Bangalore, South India, Rest of India) and free thresholds. Changes save directly to MongoDB Atlas and apply instantly to checkout.</p>
+          <h1 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 4px 0;">Delivery Charges &amp; Bangalore Shipping Configuration</h1>
+          <p style="font-size: 13.5px; color: #64748b; margin: 0;">Configure Bangalore-only delivery rates and free delivery thresholds. Changes save directly to MongoDB Atlas and apply instantly to checkout.</p>
         </div>
 
         <div style="display: flex; gap: 10px;">
@@ -676,13 +676,10 @@
         </div>
         <div class="preset-chips">
           <button type="button" class="preset-btn highlight-user" onclick="applyPreset('regionalRule')">
-            ⭐ <strong>Active Store Policy:</strong> Free ₹2,000+ | Bangalore ₹50 | South India ₹145/₹100 | Rest of India ₹150
+            ⭐ <strong>Active Store Policy:</strong> Bangalore Only | Free ₹2,000+ | Under ₹2,000: ₹50
           </button>
           <button type="button" class="preset-btn highlight-green" onclick="applyPreset('allFree')">
-            🎉 <strong>100% Free Shipping:</strong> ₹0 Delivery on ALL Orders (Festive / Promo)
-          </button>
-          <button type="button" class="preset-btn" onclick="applyPreset('flat50')">
-            📦 <strong>Flat Rate:</strong> Flat ₹50 Across All of India
+            🎉 <strong>100% Free Shipping:</strong> ₹0 Delivery in Bangalore on ALL Orders
           </button>
         </div>
       </div>
@@ -707,18 +704,10 @@
 
         <div class="kpi-card">
           <div>
-            <div class="kpi-title">South India Slabs</div>
-            <div class="kpi-value" id="kpiSouthIndiaFee" style="color: #0284c7; font-size: 19px;">₹145 / ₹100</div>
+            <div class="kpi-title">Delivery Coverage</div>
+            <div class="kpi-value" style="color: #0f7139; font-size: 17px;">Bangalore Only</div>
           </div>
-          <div class="kpi-icon-box kpi-icon-blue"><i class="fa-solid fa-location-dot"></i></div>
-        </div>
-
-        <div class="kpi-card">
-          <div>
-            <div class="kpi-title">Rest of India</div>
-            <div class="kpi-value" id="kpiRestOfIndiaFee" style="color: #d97706;">₹150</div>
-          </div>
-          <div class="kpi-icon-box kpi-icon-amber"><i class="fa-solid fa-truck"></i></div>
+          <div class="kpi-icon-box kpi-icon-green"><i class="fa-solid fa-location-dot"></i></div>
         </div>
       </div>
 
@@ -754,11 +743,11 @@
             <div class="rule-card rule-green">
               <div class="rule-header">
                 <span class="rule-title">
-                  <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Rule 1: Universal FREE Delivery (All India)
+                  <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> Rule 1: Free Delivery Threshold (Bangalore)
                 </span>
                 <span class="rule-badge green">FREE (₹0)</span>
               </div>
-              <div class="rule-desc">When a customer's product subtotal reaches this amount, they get <strong>100% FREE Delivery</strong> anywhere in India.</div>
+              <div class="rule-desc">When a customer's product subtotal reaches this amount, they get <strong>100% FREE Delivery</strong> in Bangalore.</div>
 
               <div class="rule-inputs-row">
                 <div class="rule-input-group">
@@ -772,7 +761,7 @@
 
               <div class="rule-live-hint green" id="rule1Hint">
                 <i class="fa-solid fa-tag"></i>
-                <span>Cart of <strong>₹2,000 or more</strong> (e.g. ₹2,050, ₹3,500) → <strong>Delivery is 100% FREE (₹0)</strong> across all of India</span>
+                <span>Cart of <strong>₹2,000 or more</strong> → <strong>Delivery is 100% FREE (₹0)</strong> in Bangalore</span>
               </div>
             </div>
 
@@ -780,11 +769,11 @@
             <div class="rule-card rule-emerald">
               <div class="rule-header">
                 <span class="rule-title">
-                  <i class="fa-solid fa-motorcycle" style="color:#0f7139;"></i> Rule 2: Bangalore Location (Local Express)
+                  <i class="fa-solid fa-motorcycle" style="color:#0f7139;"></i> Rule 2: Bangalore Location (Only Serviceable City)
                 </span>
                 <span class="rule-badge emerald">₹50 Delivery</span>
               </div>
-              <div class="rule-desc">Applies when shipping city is Bangalore / Bengaluru or delivery PIN code starts with 560.</div>
+              <div class="rule-desc">Orders are accepted exclusively in Bangalore / Bengaluru (PIN codes starting with 560).</div>
 
               <div class="rule-inputs-row">
                 <div class="rule-input-group">
@@ -803,79 +792,6 @@
               <div class="rule-live-hint emerald" id="rule2Hint">
                 <i class="fa-solid fa-location-dot"></i>
                 <span>Orders in Bangalore under ₹2,000 → <strong>Delivery is ₹50</strong> | Above ₹2,000 is <strong>FREE</strong></span>
-              </div>
-            </div>
-
-            <!-- RULE 3: SOUTH INDIA -->
-            <div class="rule-card rule-blue">
-              <div class="rule-header">
-                <span class="rule-title">
-                  <i class="fa-solid fa-map-location-dot" style="color:#0284c7;"></i> Rule 3: South India (Tamil Nadu, Andhra Pradesh, Telangana, Karnataka, Kerala)
-                </span>
-                <span class="rule-badge blue">₹145 / ₹100 Delivery</span>
-              </div>
-              <div class="rule-desc">Two-tier delivery pricing for South Indian states based on order purchase amount.</div>
-
-              <div class="rule-inputs-row">
-                <div class="rule-input-group">
-                  <label class="rule-input-label" for="inputSouthIndiaTier1Charge">Orders UNDER ₹1,000 delivery fee:</label>
-                  <div class="input-with-symbol">
-                    <span class="input-symbol">₹</span>
-                    <input type="number" id="inputSouthIndiaTier1Charge" class="form-control has-symbol" min="0" step="1" value="145" oninput="runLiveSimulator()">
-                  </div>
-                </div>
-
-                <div class="rule-input-group">
-                  <label class="rule-input-label" for="inputSouthIndiaTier2Threshold">Tier 2 Qualifying Purchase Amount:</label>
-                  <div class="input-with-symbol">
-                    <span class="input-symbol">₹</span>
-                    <input type="number" id="inputSouthIndiaTier2Threshold" class="form-control has-symbol" min="0" step="1" value="1000" oninput="runLiveSimulator()">
-                  </div>
-                </div>
-
-                <div class="rule-input-group">
-                  <label class="rule-input-label" for="inputSouthIndiaTier2Charge">Orders ₹1,000–₹1,999 delivery fee:</label>
-                  <div class="input-with-symbol">
-                    <span class="input-symbol">₹</span>
-                    <input type="number" id="inputSouthIndiaTier2Charge" class="form-control has-symbol" min="0" step="1" value="100" oninput="runLiveSimulator()">
-                  </div>
-                </div>
-              </div>
-
-              <div style="margin-top: 14px;">
-                <label class="rule-input-label" for="inputSouthIndiaStates">South India States List (comma-separated):</label>
-                <input type="text" id="inputSouthIndiaStates" class="form-control" value="Karnataka, Tamil Nadu, Andhra Pradesh, Telangana, Kerala" oninput="runLiveSimulator()">
-              </div>
-
-              <div class="rule-live-hint blue" id="rule3Hint">
-                <i class="fa-solid fa-tag"></i>
-                <span>Under ₹1,000 = <strong>₹145</strong> | ₹1,000 to ₹1,999 = <strong>₹100</strong> | ₹2,000+ = <strong>FREE</strong></span>
-              </div>
-            </div>
-
-            <!-- RULE 4: REST OF INDIA -->
-            <div class="rule-card rule-amber">
-              <div class="rule-header">
-                <span class="rule-title">
-                  <i class="fa-solid fa-truck-moving" style="color:#d97706;"></i> Rule 4: Rest of India (National Shipping)
-                </span>
-                <span class="rule-badge amber">₹150 Delivery</span>
-              </div>
-              <div class="rule-desc">For all other states across India (Maharashtra, Delhi, Gujarat, UP, West Bengal, Rajasthan, etc.).</div>
-
-              <div class="rule-inputs-row">
-                <div class="rule-input-group">
-                  <label class="rule-input-label" for="inputRestOfIndiaCharge">Rest of India Delivery Charge (orders under ₹2,000):</label>
-                  <div class="input-with-symbol">
-                    <span class="input-symbol">₹</span>
-                    <input type="number" id="inputRestOfIndiaCharge" class="form-control has-symbol" min="0" step="1" value="150" oninput="runLiveSimulator()">
-                  </div>
-                </div>
-              </div>
-
-              <div class="rule-live-hint amber" id="rule4Hint">
-                <i class="fa-solid fa-tag"></i>
-                <span>Other states under ₹2,000 → <strong>Delivery is ₹150</strong> | Above ₹2,000 is <strong>FREE</strong></span>
               </div>
             </div>
 
@@ -941,11 +857,9 @@
               
               <!-- 1. Location Select -->
               <div class="rule-input-group" style="margin-bottom: 14px;">
-                <label class="rule-input-label" for="simLocationSelect">Select Customer Location:</label>
+                <label class="rule-input-label" for="simLocationSelect">Customer Location:</label>
                 <select id="simLocationSelect" class="form-control" onchange="runLiveSimulator()">
                   <option value="bangalore" selected>🛵 Bangalore Local (Pincode: 560xxx)</option>
-                  <option value="south">🌴 South India (Tamil Nadu, AP, Telangana, Karnataka)</option>
-                  <option value="rest">🇮🇳 Rest of India (Delhi, Mumbai, Kolkata, etc.)</option>
                 </select>
               </div>
 
@@ -1038,14 +952,10 @@
       isFreeShippingForAll: false,
       freeShippingThreshold: 2000,
       bangaloreCharge: 50,
-      southIndiaTier1Charge: 145,
-      southIndiaTier2Threshold: 1000,
-      southIndiaTier2Charge: 100,
-      restOfIndiaCharge: 150,
-      southIndiaStates: ['Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Telangana', 'Kerala'],
+      southIndiaStates: ['Karnataka'],
       bangalorePincodes: ['560'],
-      estimatedDeliveryDays: '2 to 4 business days',
-      bannerMessage: 'FREE Delivery on all orders above ₹2,000 | Bangalore ₹50'
+      estimatedDeliveryDays: '1 to 2 business days',
+      bannerMessage: 'FREE Delivery in Bangalore on all orders above ₹2,000 | Bangalore ₹50'
     };
 
     // Load live settings from MongoDB
@@ -1074,18 +984,9 @@
       document.getElementById('inputBangaloreCharge').value = s.bangaloreCharge !== undefined ? s.bangaloreCharge : 50;
       document.getElementById('inputBangalorePincodes').value = Array.isArray(s.bangalorePincodes) ? s.bangalorePincodes.join(', ') : (s.bangalorePincodes || '560');
 
-      // South India
-      document.getElementById('inputSouthIndiaTier1Charge').value = s.southIndiaTier1Charge !== undefined ? s.southIndiaTier1Charge : 145;
-      document.getElementById('inputSouthIndiaTier2Threshold').value = s.southIndiaTier2Threshold !== undefined ? s.southIndiaTier2Threshold : 1000;
-      document.getElementById('inputSouthIndiaTier2Charge').value = s.southIndiaTier2Charge !== undefined ? s.southIndiaTier2Charge : 100;
-      document.getElementById('inputSouthIndiaStates').value = Array.isArray(s.southIndiaStates) ? s.southIndiaStates.join(', ') : (s.southIndiaStates || 'Karnataka, Tamil Nadu, Andhra Pradesh, Telangana, Kerala');
-
-      // Rest of India
-      document.getElementById('inputRestOfIndiaCharge').value = s.restOfIndiaCharge !== undefined ? s.restOfIndiaCharge : 150;
-
       // Announcement & timeline
-      document.getElementById('inputEstimatedDeliveryDays').value = s.estimatedDeliveryDays || '2 to 4 business days';
-      document.getElementById('inputBannerMessage').value = s.bannerMessage || 'FREE Delivery on all orders above ₹2,000 | Bangalore ₹50';
+      document.getElementById('inputEstimatedDeliveryDays').value = s.estimatedDeliveryDays || '1 to 2 business days';
+      document.getElementById('inputBannerMessage').value = s.bannerMessage || 'FREE Delivery in Bangalore on all orders above ₹2,000 | Bangalore ₹50';
 
       handleFreeAllToggle();
     }
@@ -1094,13 +995,9 @@
       if (s.isFreeShippingForAll) {
         document.getElementById('kpiFreeThreshold').textContent = 'All Orders';
         document.getElementById('kpiBangaloreFee').textContent = '₹0';
-        document.getElementById('kpiSouthIndiaFee').textContent = '₹0';
-        document.getElementById('kpiRestOfIndiaFee').textContent = '₹0';
       } else {
         document.getElementById('kpiFreeThreshold').textContent = `₹${(s.freeShippingThreshold || 2000).toLocaleString('en-IN')}`;
         document.getElementById('kpiBangaloreFee').textContent = `₹${s.bangaloreCharge !== undefined ? s.bangaloreCharge : 50}`;
-        document.getElementById('kpiSouthIndiaFee').textContent = `₹${s.southIndiaTier1Charge || 145} / ₹${s.southIndiaTier2Charge || 100}`;
-        document.getElementById('kpiRestOfIndiaFee').textContent = `₹${s.restOfIndiaCharge !== undefined ? s.restOfIndiaCharge : 150}`;
       }
     }
 
@@ -1127,31 +1024,16 @@
 
     function applyPreset(type) {
       if (type === 'regionalRule') {
-        // User's exact preferred policy: Free 2000+, Bangalore 50, South India 145/100, Rest of India 150
         document.getElementById('inputIsFreeShippingForAll').checked = false;
         document.getElementById('inputFreeShippingThreshold').value = 2000;
         document.getElementById('inputBangaloreCharge').value = 50;
         document.getElementById('inputBangalorePincodes').value = '560';
-        document.getElementById('inputSouthIndiaTier1Charge').value = 145;
-        document.getElementById('inputSouthIndiaTier2Threshold').value = 1000;
-        document.getElementById('inputSouthIndiaTier2Charge').value = 100;
-        document.getElementById('inputSouthIndiaStates').value = 'Karnataka, Tamil Nadu, Andhra Pradesh, Telangana, Kerala';
-        document.getElementById('inputRestOfIndiaCharge').value = 150;
-        document.getElementById('inputBannerMessage').value = 'FREE Delivery on all orders above ₹2,000 | Bangalore ₹50';
-        showToast('⭐ Preset Applied: Free ₹2,000+ | Bangalore ₹50 | South India ₹145/₹100 | Rest ₹150');
+        document.getElementById('inputBannerMessage').value = 'FREE Delivery in Bangalore on all orders above ₹2,000 | Bangalore ₹50';
+        showToast('⭐ Preset Applied: Bangalore Only | Free ₹2,000+ | Under ₹2,000: ₹50');
       } else if (type === 'allFree') {
         document.getElementById('inputIsFreeShippingForAll').checked = true;
-        document.getElementById('inputBannerMessage').value = '🎉 Festive Offer: 100% FREE Delivery on ALL Orders across India!';
-        showToast('🎉 Preset Applied: 100% Free Delivery on ALL Orders!');
-      } else if (type === 'flat50') {
-        document.getElementById('inputIsFreeShippingForAll').checked = false;
-        document.getElementById('inputFreeShippingThreshold').value = 2000;
-        document.getElementById('inputBangaloreCharge').value = 50;
-        document.getElementById('inputSouthIndiaTier1Charge').value = 50;
-        document.getElementById('inputSouthIndiaTier2Charge').value = 50;
-        document.getElementById('inputRestOfIndiaCharge').value = 50;
-        document.getElementById('inputBannerMessage').value = 'Flat ₹50 Delivery Across India | Free on orders above ₹2,000';
-        showToast('📦 Preset Applied: Flat Rate ₹50 Everywhere');
+        document.getElementById('inputBannerMessage').value = '🎉 Festive Offer: 100% FREE Delivery in Bangalore on ALL Orders!';
+        showToast('🎉 Preset Applied: 100% Free Delivery in Bangalore!');
       }
 
       handleFreeAllToggle();
@@ -1165,40 +1047,27 @@
 
     function runLiveSimulator() {
       const subtotal = Math.max(0, parseFloat(document.getElementById('simSubtotalInput').value) || 0);
-      const location = document.getElementById('simLocationSelect').value;
       const isFreeAll = document.getElementById('inputIsFreeShippingForAll').checked;
 
       const freeThreshold = Math.max(0, parseFloat(document.getElementById('inputFreeShippingThreshold').value) || 2000);
       const bangaloreCharge = Math.max(0, parseFloat(document.getElementById('inputBangaloreCharge').value) || 50);
-      const southTier1 = Math.max(0, parseFloat(document.getElementById('inputSouthIndiaTier1Charge').value) || 145);
-      const southTier2Threshold = Math.max(0, parseFloat(document.getElementById('inputSouthIndiaTier2Threshold').value) || 1000);
-      const southTier2 = Math.max(0, parseFloat(document.getElementById('inputSouthIndiaTier2Charge').value) || 100);
-      const restCharge = Math.max(0, parseFloat(document.getElementById('inputRestOfIndiaCharge').value) || 150);
 
       // Update live hints in cards
       const r1Hint = document.getElementById('rule1Hint');
       if (r1Hint) {
-        r1Hint.innerHTML = `<i class="fa-solid fa-tag"></i> Cart of <strong>₹${freeThreshold.toLocaleString('en-IN')} or more</strong> → <strong>Delivery is 100% FREE (₹0)</strong> across all of India`;
+        r1Hint.innerHTML = `<i class="fa-solid fa-tag"></i> Cart of <strong>₹${freeThreshold.toLocaleString('en-IN')} or more</strong> → <strong>Delivery is 100% FREE (₹0)</strong> in Bangalore`;
       }
       const r2Hint = document.getElementById('rule2Hint');
       if (r2Hint) {
         r2Hint.innerHTML = `<i class="fa-solid fa-location-dot"></i> Orders in Bangalore under ₹${freeThreshold.toLocaleString('en-IN')} → <strong>Delivery is ₹${bangaloreCharge}</strong> | Above ₹${freeThreshold.toLocaleString('en-IN')} is <strong>FREE</strong>`;
       }
-      const r3Hint = document.getElementById('rule3Hint');
-      if (r3Hint) {
-        r3Hint.innerHTML = `<i class="fa-solid fa-tag"></i> Under ₹${southTier2Threshold.toLocaleString('en-IN')} = <strong>₹${southTier1}</strong> | ₹${southTier2Threshold.toLocaleString('en-IN')} to ₹${(freeThreshold - 1).toLocaleString('en-IN')} = <strong>₹${southTier2}</strong> | ₹${freeThreshold.toLocaleString('en-IN')}+ = <strong>FREE</strong>`;
-      }
-      const r4Hint = document.getElementById('rule4Hint');
-      if (r4Hint) {
-        r4Hint.innerHTML = `<i class="fa-solid fa-tag"></i> Other states under ₹${freeThreshold.toLocaleString('en-IN')} → <strong>Delivery is ₹${restCharge}</strong> | Above ₹${freeThreshold.toLocaleString('en-IN')} is <strong>FREE</strong>`;
-      }
 
       // Update Summary Matrix Table
-      updateSummaryTable(freeThreshold, bangaloreCharge, southTier1, southTier2Threshold, southTier2, restCharge, isFreeAll);
+      updateSummaryTable(freeThreshold, bangaloreCharge, isFreeAll);
 
-      // Calculate for Simulator based on selected location
+      // Calculate for Simulator (Bangalore Only)
       let deliveryCharge = 0;
-      let regionName = "Bangalore";
+      const regionName = "Bangalore";
       let badgeText = "FREE Delivery";
       let badgeClass = "sim-badge free";
       let tipHtml = "🎉 This order qualifies for 100% FREE Delivery!";
@@ -1212,7 +1081,7 @@
         deliveryCharge = 0;
         badgeText = "100% FREE (All Orders)";
         badgeClass = "sim-badge free";
-        tipHtml = "🎉 Storewide Promotion Active: FREE Delivery on all orders!";
+        tipHtml = "🎉 Storewide Promotion Active: FREE Delivery in Bangalore on all orders!";
       } else if (subtotal >= freeThreshold) {
         deliveryCharge = 0;
         badgeText = "FREE Delivery (₹0)";
@@ -1220,33 +1089,10 @@
         tipHtml = `🎉 Free delivery unlocked! (Cart reached ₹${freeThreshold.toLocaleString('en-IN')})`;
       } else {
         const remainingForFree = Math.max(0, freeThreshold - subtotal);
-        if (location === 'bangalore') {
-          regionName = "Bangalore";
-          deliveryCharge = bangaloreCharge;
-          badgeText = `Bangalore: ₹${bangaloreCharge}`;
-          badgeClass = "sim-badge tier";
-          tipHtml = `🛵 Bangalore local delivery fee ₹${bangaloreCharge} applied. Add <strong>₹${remainingForFree.toLocaleString('en-IN')}</strong> more to unlock <strong>FREE Delivery</strong>!`;
-        } else if (location === 'south') {
-          regionName = "South India";
-          if (subtotal >= southTier2Threshold) {
-            deliveryCharge = southTier2;
-            badgeText = `South India: ₹${southTier2}`;
-            badgeClass = "sim-badge tier";
-            tipHtml = `🌴 South India tier fee ₹${southTier2} applied for orders above ₹${southTier2Threshold.toLocaleString('en-IN')}. Add <strong>₹${remainingForFree.toLocaleString('en-IN')}</strong> more for <strong>FREE Delivery</strong>!`;
-          } else {
-            deliveryCharge = southTier1;
-            badgeText = `South India: ₹${southTier1}`;
-            badgeClass = "sim-badge charged";
-            const diffTier2 = Math.max(0, southTier2Threshold - subtotal);
-            tipHtml = `📦 Standard South India fee ₹${southTier1}. Add <strong>₹${diffTier2.toLocaleString('en-IN')}</strong> more to reduce delivery to <strong>₹${southTier2}</strong>, or ₹${remainingForFree.toLocaleString('en-IN')} for <strong>FREE Delivery</strong>!`;
-          }
-        } else {
-          regionName = "Rest of India";
-          deliveryCharge = restCharge;
-          badgeText = `Rest of India: ₹${restCharge}`;
-          badgeClass = "sim-badge charged";
-          tipHtml = `🇮🇳 Rest of India courier fee ₹${restCharge} applied. Add <strong>₹${remainingForFree.toLocaleString('en-IN')}</strong> more to unlock <strong>FREE Delivery</strong>!`;
-        }
+        deliveryCharge = bangaloreCharge;
+        badgeText = `Bangalore: ₹${bangaloreCharge}`;
+        badgeClass = "sim-badge tier";
+        tipHtml = `🛵 Bangalore local delivery fee ₹${bangaloreCharge} applied. Add <strong>₹${remainingForFree.toLocaleString('en-IN')}</strong> more to unlock <strong>FREE Delivery</strong>!`;
       }
 
       const grandTotal = subtotal + deliveryCharge;
@@ -1263,15 +1109,15 @@
       document.getElementById('simSavingsTip').innerHTML = tipHtml;
     }
 
-    function updateSummaryTable(freeThreshold, bangaloreCharge, southTier1, southTier2Threshold, southTier2, restCharge, isFreeAll) {
+    function updateSummaryTable(freeThreshold, bangaloreCharge, isFreeAll) {
       const tbody = document.getElementById('summaryTableBody');
       if (!tbody) return;
 
       if (isFreeAll) {
         tbody.innerHTML = `
           <tr style="background: #f0fdf4;">
-            <td><strong>All India (All Locations)</strong></td>
-            <td colspan="3" style="text-align: center;"><span class="sim-badge free">100% FREE DELIVERY ON ALL ORDERS</span></td>
+            <td><strong>Bangalore (All PINs 560xxx)</strong></td>
+            <td colspan="3" style="text-align: center;"><span class="sim-badge free">100% FREE DELIVERY IN BANGALORE</span></td>
           </tr>
         `;
         return;
@@ -1279,21 +1125,9 @@
 
       tbody.innerHTML = `
         <tr style="background: #f7fdf9;">
-          <td><strong style="color: #0f7139;"><i class="fa-solid fa-motorcycle"></i> Bangalore Local</strong></td>
+          <td><strong style="color: #0f7139;"><i class="fa-solid fa-motorcycle"></i> Bangalore Local (Only Serviceable Location)</strong></td>
           <td><span class="sim-badge tier">₹${bangaloreCharge}</span></td>
           <td><span class="sim-badge tier">₹${bangaloreCharge}</span></td>
-          <td><span class="sim-badge free">FREE (₹0)</span></td>
-        </tr>
-        <tr style="background: #f8fbff;">
-          <td><strong style="color: #0284c7;"><i class="fa-solid fa-map-location-dot"></i> South India (TN, AP, TS, KA, KL)</strong></td>
-          <td><span class="sim-badge charged">₹${southTier1}</span></td>
-          <td><span class="sim-badge tier">₹${southTier2}</span></td>
-          <td><span class="sim-badge free">FREE (₹0)</span></td>
-        </tr>
-        <tr style="background: #fffdf9;">
-          <td><strong style="color: #d97706;"><i class="fa-solid fa-truck-moving"></i> Rest of India</strong></td>
-          <td><span class="sim-badge charged">₹${restCharge}</span></td>
-          <td><span class="sim-badge charged">₹${restCharge}</span></td>
           <td><span class="sim-badge free">FREE (₹0)</span></td>
         </tr>
       `;
@@ -1305,19 +1139,19 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving...`;
       btn.disabled = true;
 
-      const southStatesRaw = document.getElementById('inputSouthIndiaStates').value;
       const bangalorePincodesRaw = document.getElementById('inputBangalorePincodes').value;
+      const blrCharge = Number(document.getElementById('inputBangaloreCharge').value);
 
       const payload = {
         isFreeShippingForAll: document.getElementById('inputIsFreeShippingForAll').checked,
         freeShippingThreshold: Number(document.getElementById('inputFreeShippingThreshold').value),
-        bangaloreCharge: Number(document.getElementById('inputBangaloreCharge').value),
+        bangaloreCharge: blrCharge,
         bangalorePincodes: bangalorePincodesRaw.split(',').map(s => s.trim()).filter(Boolean),
-        southIndiaTier1Charge: Number(document.getElementById('inputSouthIndiaTier1Charge').value),
-        southIndiaTier2Threshold: Number(document.getElementById('inputSouthIndiaTier2Threshold').value),
-        southIndiaTier2Charge: Number(document.getElementById('inputSouthIndiaTier2Charge').value),
-        southIndiaStates: southStatesRaw.split(',').map(s => s.trim()).filter(Boolean),
-        restOfIndiaCharge: Number(document.getElementById('inputRestOfIndiaCharge').value),
+        southIndiaTier1Charge: blrCharge,
+        southIndiaTier2Threshold: 1000,
+        southIndiaTier2Charge: blrCharge,
+        southIndiaStates: ['Karnataka'],
+        restOfIndiaCharge: blrCharge,
         estimatedDeliveryDays: document.getElementById('inputEstimatedDeliveryDays').value.trim(),
         bannerMessage: document.getElementById('inputBannerMessage').value.trim()
       };
