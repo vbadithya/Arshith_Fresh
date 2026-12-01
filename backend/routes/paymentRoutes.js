@@ -75,7 +75,8 @@ const getRazorpayInstance = () => {
 const PAYMENT_MAINTENANCE_MSG = 'Our online payment server is currently under service for the next 15 days, so online payments are temporarily unavailable. Please shop from our offline store in Bengaluru.';
 
 function isPaymentMaintenanceEnabled() {
-  return String(process.env.PAYMENT_MAINTENANCE || '').trim().toLowerCase() === 'true';
+  const val = String(process.env.PAYMENT_MAINTENANCE || '').trim().toLowerCase();
+  return val !== 'false';
 }
 
 // @route   GET /api/payment/status
