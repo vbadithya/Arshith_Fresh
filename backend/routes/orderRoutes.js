@@ -565,6 +565,7 @@ router.post('/:id/send-invoice', async (req, res) => {
     }
 
     await sendOrderPlacedNotification({ order });
+    sendAdminOrderPlacedNotification({ order }).catch(() => {});
     res.json({ success: true, message: `Invoice email dispatched to ${order.customerEmail || 'customer'}` });
   } catch (error) {
     res.status(500).json({ message: 'Error sending invoice email', error: error.message });

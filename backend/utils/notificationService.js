@@ -4,6 +4,11 @@ const User = require('../models/User');
 // Reusable pooled SMTP transporter for instant email dispatch
 let transporterInstance = null;
 
+function getAdminEmail() {
+  const envAdmin = String(process.env.ADMIN_EMAIL || '').trim();
+  return envAdmin || 'arshithgroup141@gmail.com' || process.env.EMAIL_USER;
+}
+
 function getTransporter() {
   const emailUser = process.env.EMAIL_USER;
   const emailPass = process.env.EMAIL_PASS;
@@ -452,7 +457,7 @@ async function sendAdminOrderPlacedNotification({ order }) {
   try {
     const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
     const emailUser = process.env.EMAIL_USER;
-    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const adminEmail = getAdminEmail();
     const transporter = getTransporter();
 
     if (!transporter || !emailUser || !adminEmail) {
@@ -607,7 +612,7 @@ async function sendAdminOrderLifecycleNotification({ order, statusLabel, emoji =
   try {
     const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
     const emailUser = process.env.EMAIL_USER;
-    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const adminEmail = getAdminEmail();
     const transporter = getTransporter();
 
     if (!transporter || !emailUser || !adminEmail || !order) {
@@ -696,7 +701,7 @@ async function sendAdminEventAlert({ subject, heading, subheading = 'Arshith Fre
   try {
     const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
     const emailUser = process.env.EMAIL_USER;
-    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const adminEmail = getAdminEmail();
     const transporter = getTransporter();
 
     if (!transporter || !emailUser || !adminEmail) {
@@ -756,7 +761,7 @@ async function sendStockAlertNotification({ product, newStock, oldStock }) {
 
     const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
     const emailUser = process.env.EMAIL_USER;
-    const adminEmail = process.env.ADMIN_EMAIL || emailUser;
+    const adminEmail = getAdminEmail();
     const transporter = getTransporter();
 
     if (!transporter || !emailUser || !adminEmail) {
