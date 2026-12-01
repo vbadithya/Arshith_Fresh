@@ -67,7 +67,7 @@ app.get('/api/health', (req, res) => {
 // Serve Frontend Static HTML, CSS, JS & Images
 app.use(express.static(path.join(__dirname, '../'), {
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
       res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     }
   }

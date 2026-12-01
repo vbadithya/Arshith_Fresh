@@ -4854,79 +4854,11 @@ window.switchDetailImage = function(url, thumbElem) {
     }
 };
 
-// Auto Signup Lead Capture Popup Modal for Unauthenticated Visitors
+// Auto Signup Lead Capture Popup Modal disabled/removed
 function initAutoSignupPopup() {
-    let currentUser = null;
-    try {
-        currentUser = JSON.parse(localStorage.getItem('arshith_user'));
-    } catch (e) {}
-
-    if (currentUser && (currentUser._id || currentUser.email)) return;
-    try {
-        if (sessionStorage.getItem('arshith_signup_popup_dismissed') === 'true') return;
-    } catch (e) {}
-
-    const path = window.location.pathname.toLowerCase();
-    if (path.includes('/auth/') || path.includes('login.html') || path.includes('register.html') || path.includes('checkout.html') || path.includes('/admin/') || path.includes('profile.html') || path.includes('/profile') || path.includes('/account')) {
-        return;
-    }
-
-    const isSubpage = path.includes('/pages/');
-    const isDeep = path.includes('/categories/') || path.includes('/policies/') || path.includes('/auth/');
-    const logoUrl = isDeep ? '../../assets/images/Arshithlogo111.jpg' : (isSubpage ? '../assets/images/Arshithlogo111.jpg' : 'assets/images/Arshithlogo111.jpg');
-    const loginUrl = isDeep ? '../auth/login.html' : (isSubpage ? 'auth/login.html' : 'pages/auth/login.html');
-
-    setTimeout(() => {
-        if (document.getElementById('arshithSignupModalOverlay')) return;
-
-        const modalHTML = `
-            <div id="arshithSignupModalOverlay" class="signup-modal-overlay">
-                <div class="signup-modal-container">
-                    <button type="button" class="signup-modal-close" onclick="closeSignupModal()">&times;</button>
-                    
-                    <div class="signup-modal-header">
-                        <img src="${logoUrl}" alt="Arshith Fresh Logo" class="signup-modal-logo" onerror="this.onerror=null; this.src='assets/images/Arshithlogo111.jpg';">
-                        <br>
-                        <span class="signup-offer-badge">🎁 SPECIAL WELCOME OFFER</span>
-                        <h2 class="signup-modal-title">Get 10% OFF Your First Order!</h2>
-                        <p class="signup-modal-sub">Create your account today to unlock instant discount code <strong>ARSHITH10</strong>, track live orders, and enjoy faster checkout.</p>
-                    </div>
-
-                    <div id="modalSignupError" class="signup-modal-error" style="display:none;">
-                        <i class="fa-solid fa-circle-exclamation"></i>
-                        <div id="modalSignupErrorText"></div>
-                    </div>
-
-                    <form id="autoSignupModalForm" onsubmit="handleModalSignup(event)">
-                        <div class="signup-form-group">
-                            <input type="text" id="modalSignupName" placeholder="Full Name" required class="signup-modal-input">
-                        </div>
-                        <div class="signup-form-group">
-                            <input type="email" id="modalSignupEmail" placeholder="Email Address" required class="signup-modal-input" oninput="clearSignupModalError()">
-                        </div>
-                        <div class="signup-form-group">
-                            <input type="password" id="modalSignupPassword" placeholder="Create Password (min 6 characters)" minlength="6" required class="signup-modal-input">
-                        </div>
-
-                        <button type="submit" id="modalSignupBtn" class="signup-modal-submit-btn">
-                            Claim 10% OFF & Create Account
-                        </button>
-                    </form>
-
-                    <div class="signup-modal-footer">
-                        <p>Already have an account? <a href="${loginUrl}" class="signup-login-link">Log In</a></p>
-                        <button type="button" class="signup-skip-link" onclick="closeSignupModal()">No thanks, continue browsing</button>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        document.body.insertAdjacentHTML('beforeend', modalHTML);
-        setTimeout(() => {
-            const overlay = document.getElementById('arshithSignupModalOverlay');
-            if (overlay) overlay.classList.add('show');
-        }, 50);
-    }, 150);
+    const existing = document.getElementById('arshithSignupModalOverlay');
+    if (existing) existing.remove();
+    return;
 }
 
 function clearSignupModalError() {
