@@ -27,4 +27,4 @@ services:
       - key: FRONTEND_URL
         sync: false
       - key: PAYMENT_MAINTENANCE
-        value: "true"
+        value: "false"
