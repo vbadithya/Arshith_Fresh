@@ -159,7 +159,7 @@
     <div class="topbar-center">
       <div class="search-box-wrapper">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-        <input type="text" class="global-search-input" placeholder="Search orders or customers...">
+        <input type="text" id="topGlobalSearch" class="global-search-input" placeholder="Search orders or customers...">
         <span class="kbd-shortcut">CTRL K</span>
       </div>
     </div>
@@ -342,6 +342,7 @@
     })();
     const tbody = document.getElementById('ordersTableBody');
     const searchInput = document.getElementById('orderSearchInput');
+    const topGlobalSearch = document.getElementById('topGlobalSearch');
     const selectAllCheckbox = document.getElementById('selectAllCheckbox');
     const bulkBar = document.getElementById('bulkActionsBar');
     const bulkCountSpan = document.getElementById('bulkSelectedCount');
@@ -405,8 +406,15 @@
       applyFilterAndRender();
     }
 
+    function getActiveSearchQuery() {
+      const tableVal = searchInput ? searchInput.value : '';
+      const topVal = topGlobalSearch ? topGlobalSearch.value : '';
+      return (tableVal || topVal || '').toLowerCase().trim();
+    }
+
     function applyFilterAndRender() {
-      const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+      const query = getActiveSearchQuery();
+      const cleanIdQuery = query.replace(/^#/, '').replace(/^af-/, '').trim();
 
       const filtered = allOrders.filter(order => {
         // Tab sub-module filtering
@@ -423,10 +431,31 @@
         // Search query filtering
         if (query) {
           const ordId = String(order._id || '').toLowerCase();
-          const cust = String(order.customerName || '').toLowerCase();
-          const phone = String(order.customerPhone || '').toLowerCase();
-          const email = String(order.customerEmail || '').toLowerCase();
-          return ordId.includes(query) || cust.includes(query) || phone.includes(query) || email.includes(query);
+          const shortCode = ordId.slice(-8);
+          const displayId = `#af-${shortCode}`;
+          const cust = String(order.customerName || (order.user && order.user.name) || '').toLowerCase();
+          const phone = String(order.customerPhone || (order.user && order.user.phone) || '').toLowerCase();
+          const email = String(order.customerEmail || (order.user && order.user.email) || '').toLowerCase();
+          const payId = String(order.razorpayPaymentId || '').toLowerCase();
+          const rzpOrdId = String(order.razorpayOrderId || '').toLowerCase();
+          const itemsText = Array.isArray(order.orderItems)
+            ? order.orderItems.map(i => i.name || '').join(' ').toLowerCase()
+            : '';
+          const sa = order.shippingAddress;
+          const addrText = typeof sa === 'string'
+            ? sa.toLowerCase()
+            : [sa && sa.address, sa && sa.apartment, sa && sa.city, sa && sa.state, (sa && (sa.postalCode || sa.pinCode))].filter(Boolean).join(' ').toLowerCase();
+
+          return ordId.includes(query)
+            || displayId.includes(query)
+            || (cleanIdQuery && ordId.includes(cleanIdQuery))
+            || cust.includes(query)
+            || phone.includes(query)
+            || email.includes(query)
+            || payId.includes(query)
+            || rzpOrdId.includes(query)
+            || itemsText.includes(query)
+            || addrText.includes(query);
         }
         return true;
       });
@@ -510,7 +539,12 @@
       displayedOrders = orders || [];
       tbody.innerHTML = '';
       if (!orders || orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 35px; color: #6d7175;"><i class="fa-solid fa-box-open" style="font-size:24px; margin-bottom:8px; display:block; opacity:0.6;"></i>No orders in stage "${currentFilter.toUpperCase()}".</td></tr>`;
+        const activeQ = getActiveSearchQuery();
+        const safeQ = activeQ.replace(/[<>&"']/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c]));
+        const emptyText = activeQ
+          ? `No orders matching "${safeQ}" in stage "${currentFilter.toUpperCase()}".`
+          : `No orders in stage "${currentFilter.toUpperCase()}".`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; padding: 35px; color: #6d7175;"><i class="fa-solid fa-box-open" style="font-size:24px; margin-bottom:8px; display:block; opacity:0.6;"></i>${emptyText}</td></tr>`;
         updateSelectionState();
         return;
       }
@@ -956,9 +990,33 @@
       }
     }
 
-    if (searchInput) {
-      searchInput.addEventListener('input', applyFilterAndRender);
+    function handleSyncedSearch(sourceEl, targetEl) {
+      if (targetEl && targetEl.value !== sourceEl.value) {
+        targetEl.value = sourceEl.value;
+      }
+      applyFilterAndRender();
     }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => handleSyncedSearch(searchInput, topGlobalSearch));
+      searchInput.addEventListener('search', () => handleSyncedSearch(searchInput, topGlobalSearch));
+    }
+    if (topGlobalSearch) {
+      topGlobalSearch.addEventListener('input', () => handleSyncedSearch(topGlobalSearch, searchInput));
+      topGlobalSearch.addEventListener('search', () => handleSyncedSearch(topGlobalSearch, searchInput));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (topGlobalSearch) {
+          topGlobalSearch.focus();
+          topGlobalSearch.select();
+        } else if (searchInput) {
+          searchInput.focus();
+        }
+      }
+    });
 
     async function sendInvoiceEmail(orderId) {
       try {

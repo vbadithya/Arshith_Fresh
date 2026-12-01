@@ -11,6 +11,7 @@ const { createShiprocketOrder } = require('../utils/shiprocketService');
 const {
   sendOrderPlacedNotification,
   sendAdminOrderPlacedNotification,
+  sendAdminOrderLifecycleNotification,
   sendStockAlertNotification,
 } = require('../utils/notificationService');
 
@@ -308,33 +309,37 @@ router.post('/create-order', async (req, res) => {
 
     // Create pending Order in MongoDB safely
     let savedOrderId = new mongoose.Types.ObjectId();
+    const pendingOrderPayload = {
+      _id: savedOrderId,
+      customerName: customerName || 'Customer',
+      customerEmail: customerEmail || '',
+      customerPhone: customerPhone || '',
+      orderItems: sanitizedOrderItems,
+      shippingAddress: safeShippingAddress,
+      billingAddress: safeBillingAddress,
+      paymentMethod: 'Razorpay (Online)',
+      itemsPrice: Number(itemsPrice) || computedItemsSum || Number(calculatedTotal) || 0,
+      discountPrice: cleanCouponCode ? verifiedDiscount : (Number(discountPrice) || 0),
+      couponCode: cleanCouponCode,
+      shippingPrice: Number(shippingPrice) || 0,
+      totalPrice: Number(calculatedTotal) || 0,
+      status: 'Pending',
+      paymentStatus: 'pending',
+      isPaid: false,
+      razorpayOrderId: rzpOrder.id,
+      inventoryDeducted: false,
+    };
+
+    let orderForNotify = pendingOrderPayload;
     try {
       if (mongoose.connection.readyState === 1) {
-        const order = new Order({
-          _id: savedOrderId,
-          customerName: customerName || 'Customer',
-          customerEmail: customerEmail || '',
-          customerPhone: customerPhone || '',
-          orderItems: sanitizedOrderItems,
-          shippingAddress: safeShippingAddress,
-          billingAddress: safeBillingAddress,
-          paymentMethod: 'Razorpay (Online)',
-          itemsPrice: Number(itemsPrice) || computedItemsSum || Number(calculatedTotal) || 0,
-          discountPrice: cleanCouponCode ? verifiedDiscount : (Number(discountPrice) || 0),
-          couponCode: cleanCouponCode,
-          shippingPrice: Number(shippingPrice) || 0,
-          totalPrice: Number(calculatedTotal) || 0,
-          status: 'Pending',
-          paymentStatus: 'pending',
-          isPaid: false,
-          razorpayOrderId: rzpOrder.id,
-          inventoryDeducted: false,
-        });
+        const order = new Order(pendingOrderPayload);
 
         const savePromise = order.save();
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), 2500));
         const savedOrder = await Promise.race([savePromise, timeoutPromise]);
         savedOrderId = savedOrder._id;
+        orderForNotify = savedOrder;
         console.log(`📦 MongoDB Pending Order Saved: ID="${savedOrderId}", status="Pending", isPaid=false`);
       } else {
         console.warn(`⚠️ MongoDB is not connected (readyState: ${mongoose.connection.readyState}). Continuing with generated Order ID: ${savedOrderId}`);
@@ -342,6 +347,14 @@ router.post('/create-order', async (req, res) => {
     } catch (dbErr) {
       console.warn(`⚠️ MongoDB save pending order bypassed: ${dbErr.message}. Continuing Razorpay checkout.`);
     }
+
+    // Notify admin immediately when checkout is initiated (even before payment completes)
+    sendAdminOrderLifecycleNotification({
+      order: orderForNotify,
+      statusLabel: 'Payment Pending (Initiated)',
+      emoji: '⏳',
+      extraNote: 'Customer clicked Pay via Razorpay. Payment has not been completed yet.'
+    }).catch(() => {});
 
     res.status(201).json({
       success: true,
@@ -536,6 +549,13 @@ router.post('/verify', async (req, res) => {
 
       console.error(`❌ Payment verification failed for Order ID="${order._id}"`);
 
+      sendAdminOrderLifecycleNotification({
+        order,
+        statusLabel: 'Payment Failed',
+        emoji: '❌',
+        extraNote: 'Payment signature could not be verified or payment was not completed.'
+      }).catch(() => {});
+
       return res.status(400).json({
         success: false,
         message: 'Payment signature could not be verified or payment was not completed.',
@@ -656,12 +676,62 @@ router.post('/webhook', async (req, res) => {
         sendAdminOrderPlacedNotification({ order }).catch(e => {});
         createShiprocketOrder(order).catch(e => {});
       }
+    } else if (event === 'payment.failed') {
+      const paymentEntity = req.body.payload && req.body.payload.payment && req.body.payload.payment.entity;
+      const orderId = paymentEntity && paymentEntity.order_id;
+      const errDesc = (paymentEntity && (paymentEntity.error_description || paymentEntity.error_reason)) || 'Transaction failed';
+      if (orderId) {
+        const order = await Order.findOne({ razorpayOrderId: orderId });
+        if (order && !order.isPaid) {
+          order.paymentStatus = 'failed';
+          await order.save();
+          sendAdminOrderLifecycleNotification({
+            order,
+            statusLabel: 'Payment Failed',
+            emoji: '❌',
+            extraNote: `Razorpay payment failed: ${errDesc}`
+          }).catch(() => {});
+        }
+      }
     }
 
     res.json({ status: 'ok' });
   } catch (error) {
     console.error('Webhook error:', error);
     res.status(500).json({ status: 'error', message: error.message });
+  }
+});
+
+// @route   POST /api/payment/payment-incomplete
+// @desc    Notify admin when customer closes Razorpay modal or payment fails
+router.post('/payment-incomplete', async (req, res) => {
+  try {
+    const { dbOrderId, status, reason } = req.body || {};
+    if (!dbOrderId || !mongoose.Types.ObjectId.isValid(dbOrderId)) {
+      return res.status(400).json({ success: false, message: 'Invalid order ID' });
+    }
+
+    const order = await Order.findById(dbOrderId);
+    if (!order || order.isPaid) {
+      return res.json({ success: true, skipped: true });
+    }
+
+    const isFailed = status === 'failed';
+    if (isFailed) {
+      order.paymentStatus = 'failed';
+      await order.save();
+    }
+
+    await sendAdminOrderLifecycleNotification({
+      order,
+      statusLabel: isFailed ? 'Payment Failed' : 'Payment Not Completed (Closed)',
+      emoji: isFailed ? '❌' : '⚠️',
+      extraNote: reason || (isFailed ? 'Customer payment transaction failed.' : 'Customer closed the Razorpay payment window without completing payment.')
+    });
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
   }
 });
 
