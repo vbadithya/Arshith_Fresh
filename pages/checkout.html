@@ -1356,7 +1356,8 @@
             padding: 16px !important;
             box-sizing: border-box !important;
         }
-        .order-success-modal.show {
+        .order-success-modal.show,
+        .order-success-modal.active {
             opacity: 1 !important;
             pointer-events: auto !important;
         }
@@ -1558,8 +1559,8 @@
                     <div class="payment-option-body">
                         You'll be securely prompted by the official Razorpay payment modal to complete payment via UPI (GPay, PhonePe, Paytm), Credit/Debit Card, NetBanking, or Wallet.
                     </div>
-                    <div id="paymentMaintenanceBanner" style="display: none; margin: 0 14px 12px 14px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 12.5px; color: #92400e; font-weight: 600;">
-                        🛠️ Online payment server is currently under service. Please try again after some time, or shop from our offline store in Bengaluru.
+                    <div id="paymentMaintenanceBanner" style="display: block; margin: 0 14px 12px 14px; padding: 10px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; font-size: 12.5px; color: #92400e; font-weight: 600;">
+                        🛠️ Our online payment server is currently under service. Please try after some time, or shop from our offline store in Bengaluru.
                     </div>
                 </div>
 
@@ -1870,12 +1871,12 @@
             <div class="success-icon-circle" style="background: #fef3c7; color: #b45309; border: 2px solid #fde68a; font-size: 30px;">🛠️</div>
             <h2 class="success-title" style="color: #92400e;">Payment Server Under Service</h2>
             <p class="success-desc" id="paymentMaintenanceMsgText" style="color: #475569; font-size: 14px; line-height: 1.6;">
-                Our online payment server is currently under service, so online payments are temporarily unavailable. Please <strong>try again after some time</strong>, or shop from our offline store.
+                Our online payment server is currently under service, so online payments cannot be completed right now. Please <strong>try after some time</strong>, or shop directly from our <strong>offline store in Bengaluru</strong>.
             </p>
             <div class="order-info-pill" style="background: #f0fdf4; border: 1px solid #bbf7d0; text-align: left;">
                 <div style="color: #0f7139; font-weight: 700; margin-bottom: 4px;">🏪 Visit Our Offline Store:</div>
                 <div><strong>Address:</strong> Arshith Fresh, Bengaluru, Karnataka - 560076</div>
-                <div><strong>Phone / WhatsApp:</strong> +91 9945676029 / +91 8618471424</div>
+                <div><strong>Phone / WhatsApp:</strong> +91 9945676029</div>
             </div>
             <button type="button" class="btn-continue-store" onclick="closePaymentMaintenanceModal()" style="border: none; cursor: pointer; width: 100%;">OK, Got It</button>
         </div>
@@ -1889,7 +1890,7 @@
         let appliedCouponCode = "";
         let appliedDiscount = 0;
         let selectedDonationAmount = 0;
-        let isPaymentMaintenanceHold = false;
+        let isPaymentMaintenanceHold = true;
         const API_BASE = (window.location.origin && window.location.origin.includes(':5000'))
             ? ""
             : (window.location.origin && window.location.origin.startsWith('http') && !window.location.origin.includes(':5500') && !window.location.origin.includes(':8080') && !window.location.origin.includes('127.0.0.1'))
@@ -1935,18 +1936,18 @@
                 msgEl.textContent = customMsg;
             }
             if (modal) {
-                modal.classList.add("active");
-                modal.style.display = "flex";
+                modal.classList.add("show", "active");
+                modal.style.cssText = "display: flex !important; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important;";
             } else {
-                alert(customMsg || "Our online payment server is currently under service. Please try again after some time, or shop from our offline store.");
+                alert(customMsg || "Our online payment server is currently under service. Please try after some time, or shop from our offline store in Bengaluru.");
             }
         }
 
         function closePaymentMaintenanceModal() {
             const modal = document.getElementById("paymentMaintenanceModal");
             if (modal) {
-                modal.classList.remove("active");
-                modal.style.display = "none";
+                modal.classList.remove("show", "active");
+                modal.style.cssText = "";
             }
         }
 
