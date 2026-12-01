@@ -72,7 +72,7 @@ const getRazorpayInstance = () => {
   });
 };
 
-const PAYMENT_MAINTENANCE_MSG = 'Our online payment server is currently under service for the next 15 days, so online payments are temporarily unavailable. Please shop from our offline store in Bengaluru.';
+const PAYMENT_MAINTENANCE_MSG = 'Our online payment server is currently under service. Please try again after some time, or shop from our offline store in Bengaluru.';
 
 function isPaymentMaintenanceEnabled() {
   const val = String(process.env.PAYMENT_MAINTENANCE || '').trim().toLowerCase();
